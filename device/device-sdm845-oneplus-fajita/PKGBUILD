@@ -1,7 +1,7 @@
 _mode=cross
 _nodeps=true
 pkgname=device-sdm845-oneplus-fajita
-pkgver=0.6
+pkgver=0.7
 pkgrel=1
 _arches=specific
 arch=(aarch64)
@@ -32,6 +32,8 @@ package() {
     cat >>"$srcdir"/deviceinfo_ <<EOF
 
 deviceinfo_partitions_data="/dev/sda17"
+
+deviceinfo_kernel_cmdline_append="console=tty0"
 EOF
     install -Dm644 "$srcdir"/deviceinfo_ "$pkgdir"/etc/kupfer/deviceinfo
 }
