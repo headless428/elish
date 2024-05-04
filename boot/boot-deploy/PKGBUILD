@@ -17,7 +17,10 @@ depends=(
 install=boot-deploy.install
 
 replaces=(boot-android-bootimg-updater)
-conflicts=(boot-android-bootimg-updater)
+conflicts=(
+    boot-android-bootimg-updater
+    mkbootimg-git
+)
 
 _commit=4529ed643b65d68645fd04c51f65bef3e4986586
 source=(
