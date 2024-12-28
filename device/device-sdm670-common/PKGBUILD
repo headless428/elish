@@ -23,11 +23,11 @@ depends=(
     q6voiced
     bootmac
 )
-_ucm_commit=ae7dee03e655fcb1aa68bb327397cd838cf99bb1
+_ucm_commit=80bbe11220dcb5db4f2b3e65f1e1783d4935f902
 _pmos_commit=801283d9f914a895ab2b331102788fc7261994a2
 source=(
     "git+https://gitlab.com/sdm670-mainline/alsa-ucm-conf.git/#commit=$_ucm_commit"
-    "https://gitlab.com/postmarketOS/pmaports/-/raw/$_pmos_commit/device/community/soc-qcom-sdm845/51-qcom-sdm845.conf"
+    "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/$_pmos_commit/device/community/soc-qcom-sdm845/51-qcom-sdm845.conf"
     sdm670-common.conf
     sdm670.lst
     sdm670_callaudio.lst
