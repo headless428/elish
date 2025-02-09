@@ -1,0 +1,582 @@
+From 85be4e758de313b4c87967ddff0af1cceb0c3d3d Mon Sep 17 00:00:00 2001
+From: Raihan Ahamed <raihan1999ahamed@gmail.com>
+Date: Sat, 18 Oct 2025 18:45:07 +0000
+Subject: [PATCH] ASoC: codecs: Add NXP/Goodix TFA9894 speaker amplifier driver
+
+Add support for the TFA9894 Class-D audio power amplifier.
+This driver provides basic audio amplification support without
+DSP firmware loading, making it suitable for simple audio applications.
+
+Features:
+- I2C control interface with regmap
+- Basic power management
+- Configurable amplifier input selection
+- TDM output attenuation control
+- ALSA ASoC integration with DAPM support
+- Support for 8kHz to 48kHz sample rates
+
+The driver bypasses the built-in DSP to provide a simple,
+mainline-compatible implementation focused on core audio
+amplification functionality.
+---
+ .../bindings/sound/nxp,tfa9894.yaml           |  52 +++
+ sound/soc/codecs/Kconfig                      |  10 +
+ sound/soc/codecs/Makefile                     |   2 +
+ sound/soc/codecs/tfa9894.c                    | 438 ++++++++++++++++++
+ 4 files changed, 502 insertions(+)
+ create mode 100644 Documentation/devicetree/bindings/sound/nxp,tfa9894.yaml
+ create mode 100644 sound/soc/codecs/tfa9894.c
+
+diff --git a/Documentation/devicetree/bindings/sound/nxp,tfa9894.yaml b/Documentation/devicetree/bindings/sound/nxp,tfa9894.yaml
+new file mode 100644
+index 000000000000..9549e28e279f
+--- /dev/null
++++ b/Documentation/devicetree/bindings/sound/nxp,tfa9894.yaml
+@@ -0,0 +1,52 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/sound/nxp,tfa9894.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: NXP/Goodix TFA9894 Speaker Amplifier
++
++maintainers:
++  - Your Name <your.email@example.com>
++
++description:
++  The TFA9894 is a high efficiency, low power, high quality audio amplifier.
++  This driver provides basic amplification support without DSP firmware loading.
++
++allOf:
++  - $ref: dai-common.yaml#
++
++properties:
++  compatible:
++    enum:
++      - nxp,tfa9894
++      - goodix,tfa9894
++
++  reg:
++    maxItems: 1
++
++  vddd-supply:
++    description: power supply for the digital core
++
++  "#sound-dai-cells":
++    const: 0
++
++required:
++  - compatible
++  - reg
++
++unevaluatedProperties: false
++
++examples:
++  - |
++    i2c {
++        #address-cells = <1>;
++        #size-cells = <0>;
++
++        speaker-amplifier@34 {
++            compatible = "nxp,tfa9894";
++            reg = <0x34>;
++            vddd-supply = <&ldo_1p8>;
++            #sound-dai-cells = <0>;
++        };
++    };
+diff --git a/sound/soc/codecs/Kconfig b/sound/soc/codecs/Kconfig
+index 3dc1f24f9efd..d411496e175b 100644
+--- a/sound/soc/codecs/Kconfig
++++ b/sound/soc/codecs/Kconfig
+@@ -276,6 +276,7 @@ config SND_SOC_ALL_CODECS
+ 	imply SND_SOC_TAS6424
+ 	imply SND_SOC_TDA7419
+ 	imply SND_SOC_TFA9879
++	imply SND_SOC_TFA9894
+ 	imply SND_SOC_TFA989X
+ 	imply SND_SOC_TLV320ADC3XXX
+ 	imply SND_SOC_TLV320ADCX140
+@@ -2167,6 +2168,15 @@ config SND_SOC_TFA9879
+ 	tristate "NXP Semiconductors TFA9879 amplifier"
+ 	depends on I2C
+ 
++config SND_SOC_TFA9894
++	tristate "NXP/Goodix TFA9894 amplifier"
++	depends on I2C
++	select REGMAP_I2C
++	help
++	  Enable support for NXP (now Goodix) TFA9894 speaker amplifier.
++	  This driver provides basic audio amplification without DSP
++	  firmware support, suitable for simple audio applications.
++
+ config SND_SOC_TFA989X
+ 	tristate "NXP/Goodix TFA989X (TFA1) amplifiers"
+ 	depends on I2C
+diff --git a/sound/soc/codecs/Makefile b/sound/soc/codecs/Makefile
+index db44dd2ede1c..2c30a7448620 100644
+--- a/sound/soc/codecs/Makefile
++++ b/sound/soc/codecs/Makefile
+@@ -321,6 +321,7 @@ snd-soc-tas2781-fmwlib-y := tas2781-fmwlib.o
+ snd-soc-tas2781-i2c-y := tas2781-i2c.o
+ snd-soc-tas2783-sdw-y := tas2783-sdw.o
+ snd-soc-tfa9879-y := tfa9879.o
++snd-soc-tfa9894-y := tfa9894.o
+ snd-soc-tfa989x-y := tfa989x.o
+ snd-soc-tlv320adc3xxx-y := tlv320adc3xxx.o
+ snd-soc-tlv320aic23-y := tlv320aic23.o
+@@ -765,6 +766,7 @@ obj-$(CONFIG_SND_SOC_TAS6424)	+= snd-soc-tas6424.o
+ obj-$(CONFIG_SND_SOC_TDA7419)	+= snd-soc-tda7419.o
+ obj-$(CONFIG_SND_SOC_TAS2770) += snd-soc-tas2770.o
+ obj-$(CONFIG_SND_SOC_TFA9879)	+= snd-soc-tfa9879.o
++obj-$(CONFIG_SND_SOC_TFA9894)	+= snd-soc-tfa9894.o
+ obj-$(CONFIG_SND_SOC_TFA989X)	+= snd-soc-tfa989x.o
+ obj-$(CONFIG_SND_SOC_TLV320ADC3XXX)	+= snd-soc-tlv320adc3xxx.o
+ obj-$(CONFIG_SND_SOC_TLV320AIC23)	+= snd-soc-tlv320aic23.o
+diff --git a/sound/soc/codecs/tfa9894.c b/sound/soc/codecs/tfa9894.c
+new file mode 100644
+index 000000000000..06d05ff52ce3
+--- /dev/null
++++ b/sound/soc/codecs/tfa9894.c
+@@ -0,0 +1,438 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Driver for NXP/Goodix TFA9894 speaker amplifier.
++ * This driver does not support DSP firmware loading.
++ *
++ * Based on TFA989X driver and downstream TFA98xx driver:
++ * Copyright (C) 2021 Stephan Gerhold
++ * Copyright (C) 2014-2020 NXP Semiconductors, All Rights Reserved.
++ */
++
++#include <linux/gpio/consumer.h>
++#include <linux/i2c.h>
++#include <linux/module.h>
++#include <linux/regmap.h>
++#include <linux/regulator/consumer.h>
++#include <sound/soc.h>
++#include <sound/tlv.h>
++
++/* TFA9894 register definitions */
++#define TFA9894_STATUSREG		0x00
++#define TFA9894_BATTERYVOLTAGE		0x01
++#define TFA9894_TEMPERATURE		0x02
++#define TFA9894_REVISIONNUMBER		0x03
++#define TFA9894_I2SREG			0x04
++#define TFA9894_BAT_PROT		0x05
++#define TFA9894_AUDIO_CTR		0x06
++#define TFA9894_DCDCBOOST		0x07
++#define TFA9894_SPKR_CALIBRATION	0x08
++#define TFA9894_SYS_CTRL		0x09
++#define TFA9894_I2S_SEL_REG		0x0a
++#define TFA9894_HIDDEN_MTP_KEY2		0x0b
++#define TFA9894_INTERRUPT_REG		0x0f
++#define TFA9894_TDM_CONFIG0		0x20
++#define TFA9894_TDM_CONFIG1		0x21
++#define TFA9894_TDM_CONFIG2		0x22
++#define TFA9894_TDM_CONFIG3		0x23
++#define TFA9894_TDM_CONFIG4		0x24
++#define TFA9894_TDM_CONFIG5		0x25
++#define TFA9894_TDM_CONFIG6		0x26
++#define TFA9894_TDM_CONFIG7		0x27
++#define TFA9894_TDM_CONFIG8		0x28
++#define TFA9894_TDM_CONFIG9		0x29
++
++/* Status register bit definitions */
++#define TFA9894_STATUSREG_VDDS		0
++#define TFA9894_STATUSREG_PLLS		1
++#define TFA9894_STATUSREG_OTDS		2
++#define TFA9894_STATUSREG_OVDS		3
++#define TFA9894_STATUSREG_UVDS		4
++#define TFA9894_STATUSREG_OCDS		5
++#define TFA9894_STATUSREG_CLKS		6
++#define TFA9894_STATUSREG_CLIPS		9
++#define TFA9894_STATUSREG_MTPB		7
++#define TFA9894_STATUSREG_NOCLK		8
++#define TFA9894_STATUSREG_ACS		9
++#define TFA9894_STATUSREG_WDS		10
++#define TFA9894_STATUSREG_SWS		11
++#define TFA9894_STATUSREG_AMPS		12
++#define TFA9894_STATUSREG_AREFS		13
++
++/* SYS_CTRL register bit definitions */
++#define TFA9894_SYS_CTRL_PWDN		0	/* power down */
++#define TFA9894_SYS_CTRL_I2CR		1	/* I2C reset */
++#define TFA9894_SYS_CTRL_CFE		2	/* enable CoolFlux DSP */
++#define TFA9894_SYS_CTRL_AMPE		3	/* enable amplifier */
++#define TFA9894_SYS_CTRL_DCA		4	/* enable boost */
++#define TFA9894_SYS_CTRL_SBSL		5	/* DSP configured */
++#define TFA9894_SYS_CTRL_AMPC		6	/* amplifier enabled by DSP */
++
++/* I2S register bit definitions */
++#define TFA9894_I2SREG_AMPINSEL_MSK	GENMASK(1, 0)	/* amplifier input select */
++#define TFA9894_I2SREG_AUDFS_MSK	GENMASK(7, 4)	/* audio sample rate */
++#define TFA9894_I2SREG_INPLEV		8		/* TDM output attenuation */
++
++/* Audio sample rate values */
++#define TFA9894_FS_8000_HZ		0
++#define TFA9894_FS_11025_HZ		1
++#define TFA9894_FS_12000_HZ		2
++#define TFA9894_FS_16000_HZ		3
++#define TFA9894_FS_22050_HZ		4
++#define TFA9894_FS_24000_HZ		5
++#define TFA9894_FS_32000_HZ		6
++#define TFA9894_FS_44100_HZ		7
++#define TFA9894_FS_48000_HZ		8
++
++/* TDM register bit definitions */
++#define TFA9894_TDM_CONFIG0_TDME	0		/* TDM enable */
++#define TFA9894_TDM_CONFIG0_TDMSLOTS_MSK GENMASK(4, 1)	/* number of slots */
++#define TFA9894_TDM_CONFIG0_TDMCLINV	6		/* clock inversion */
++#define TFA9894_TDM_CONFIG0_TDMFSLN_MSK	GENMASK(10, 7)	/* FS length */
++#define TFA9894_TDM_CONFIG0_TDMFSPOL	11		/* FS polarity */
++#define TFA9894_TDM_CONFIG0_TDMNBCK_MSK	GENMASK(15, 12)	/* NBCKs in FS */
++
++/* Device revision */
++#define TFA9894_REVISION		0x94
++
++struct tfa9894_rev {
++	unsigned int rev;
++	int (*init)(struct regmap *regmap);
++};
++
++struct tfa9894 {
++	const struct tfa9894_rev *rev;
++	struct regulator *vddd_supply;
++};
++
++static bool tfa9894_writeable_reg(struct device *dev, unsigned int reg)
++{
++	switch (reg) {
++	case TFA9894_STATUSREG:
++	case TFA9894_BATTERYVOLTAGE:
++	case TFA9894_TEMPERATURE:
++	case TFA9894_REVISIONNUMBER:
++		return false;
++	default:
++		return true;
++	}
++}
++
++static bool tfa9894_volatile_reg(struct device *dev, unsigned int reg)
++{
++	switch (reg) {
++	case TFA9894_STATUSREG:
++	case TFA9894_BATTERYVOLTAGE:
++	case TFA9894_TEMPERATURE:
++	case TFA9894_INTERRUPT_REG:
++		return true;
++	default:
++		return false;
++	}
++}
++
++static const struct regmap_config tfa9894_regmap = {
++	.reg_bits = 8,
++	.val_bits = 16,
++	.writeable_reg = tfa9894_writeable_reg,
++	.volatile_reg = tfa9894_volatile_reg,
++	.cache_type = REGCACHE_RBTREE,
++};
++
++/* Amplifier input selection */
++static const char * const ampinsel_text[] = {
++	"Left", "Right", "Left + Right", "TDM"
++};
++static SOC_ENUM_SINGLE_DECL(ampinsel_enum, TFA9894_I2SREG, 0, ampinsel_text);
++
++/* TDM output attenuation */
++static const char * const inplev_text[] = { "0 dB", "-6 dB" };
++static SOC_ENUM_SINGLE_DECL(inplev_enum, TFA9894_I2SREG, TFA9894_I2SREG_INPLEV, inplev_text);
++
++static const struct snd_kcontrol_new tfa9894_controls[] = {
++	SOC_ENUM("Amplifier Input", ampinsel_enum),
++	SOC_ENUM("TDM Output Attenuation", inplev_enum),
++};
++
++/* DAPM widgets */
++static const struct snd_kcontrol_new ampinsel_mux =
++	SOC_DAPM_ENUM("Amp Input", ampinsel_enum);
++
++static const struct snd_soc_dapm_widget tfa9894_dapm_widgets[] = {
++	SND_SOC_DAPM_OUTPUT("OUT"),
++	SND_SOC_DAPM_SUPPLY("POWER", TFA9894_SYS_CTRL, TFA9894_SYS_CTRL_PWDN, 1, NULL, 0),
++	SND_SOC_DAPM_OUT_DRV("AMPE", TFA9894_SYS_CTRL, TFA9894_SYS_CTRL_AMPE, 0, NULL, 0),
++	SND_SOC_DAPM_SUPPLY("BOOST", TFA9894_SYS_CTRL, TFA9894_SYS_CTRL_DCA, 0, NULL, 0),
++
++	SND_SOC_DAPM_MUX("Amp Input", SND_SOC_NOPM, 0, 0, &ampinsel_mux),
++	SND_SOC_DAPM_AIF_IN("AIFINL", "HiFi Playback", 0, SND_SOC_NOPM, 0, 0),
++	SND_SOC_DAPM_AIF_IN("AIFINR", "HiFi Playback", 1, SND_SOC_NOPM, 0, 0),
++	SND_SOC_DAPM_AIF_IN("TDMIN", "HiFi Playback", 0, SND_SOC_NOPM, 0, 0),
++};
++
++static const struct snd_soc_dapm_route tfa9894_dapm_routes[] = {
++	{"OUT", NULL, "AMPE"},
++	{"AMPE", NULL, "POWER"},
++	{"AMPE", NULL, "BOOST"},
++	{"AMPE", NULL, "Amp Input"},
++
++	{"Amp Input", "Left", "AIFINL"},
++	{"Amp Input", "Right", "AIFINR"},
++	{"Amp Input", "Left + Right", "AIFINL"},
++	{"Amp Input", "Left + Right", "AIFINR"},
++	{"Amp Input", "TDM", "TDMIN"},
++};
++
++static const unsigned int tfa9894_rates[] = {
++	8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000
++};
++
++static int tfa9894_find_sample_rate(unsigned int rate)
++{
++	int i;
++
++	for (i = 0; i < ARRAY_SIZE(tfa9894_rates); ++i)
++		if (tfa9894_rates[i] == rate)
++			return i;
++
++	return -EINVAL;
++}
++
++static int tfa9894_hw_params(struct snd_pcm_substream *substream,
++			     struct snd_pcm_hw_params *params,
++			     struct snd_soc_dai *dai)
++{
++	struct snd_soc_component *component = dai->component;
++	int sr;
++
++	sr = tfa9894_find_sample_rate(params_rate(params));
++	if (sr < 0)
++		return sr;
++
++	return snd_soc_component_update_bits(component, TFA9894_I2SREG,
++					     TFA9894_I2SREG_AUDFS_MSK,
++					     sr << 4);
++}
++
++static const struct snd_soc_dai_ops tfa9894_dai_ops = {
++	.hw_params = tfa9894_hw_params,
++};
++
++static struct snd_soc_dai_driver tfa9894_dai = {
++	.name = "tfa9894-amplifier",
++	.playback = {
++		.stream_name	= "HiFi Playback",
++		.formats	= SNDRV_PCM_FMTBIT_S16_LE |
++				  SNDRV_PCM_FMTBIT_S24_LE |
++				  SNDRV_PCM_FMTBIT_S32_LE,
++		.rates		= SNDRV_PCM_RATE_8000_48000,
++		.rate_min	= 8000,
++		.rate_max	= 48000,
++		.channels_min	= 1,
++		.channels_max	= 2,
++	},
++	.ops = &tfa9894_dai_ops,
++};
++
++/* TFA9894 specific initialization */
++static int tfa9894_init(struct regmap *regmap)
++{
++	int ret;
++
++	/* Unlock key protection */
++	ret = regmap_write(regmap, 0x0F, 0x5A6B);
++	if (ret)
++		return ret;
++
++	/* Apply optimal settings based on downstream driver */
++	/* These are the essential non-DSP related settings */
++	ret = regmap_write(regmap, 0x00, 0xa245);
++	if (ret)
++		return ret;
++
++	ret = regmap_write(regmap, 0x02, 0x51e8);
++	if (ret)
++		return ret;
++
++	ret = regmap_write(regmap, 0x52, 0xbe17);
++	if (ret)
++		return ret;
++
++	ret = regmap_write(regmap, 0x57, 0x0344);
++	if (ret)
++		return ret;
++
++	ret = regmap_write(regmap, 0x61, 0x0022);
++	if (ret)
++		return ret;
++
++	ret = regmap_write(regmap, 0x71, 0x6308);
++	if (ret)
++		return ret;
++
++	ret = regmap_write(regmap, 0x82, 0x0001);
++	if (ret)
++		return ret;
++
++	ret = regmap_write(regmap, 0x83, 0x0014);
++	if (ret)
++		return ret;
++
++	/* Lock key protection */
++	return regmap_write(regmap, 0x0F, 0x0000);
++}
++
++static const struct tfa9894_rev tfa9894_rev_a = {
++	.rev = 0x0a94,
++	.init = tfa9894_init,
++};
++
++static const struct tfa9894_rev *tfa9894_revs[] = {
++	&tfa9894_rev_a,
++};
++
++static int tfa9894_component_probe(struct snd_soc_component *component)
++{
++	struct tfa9894 *tfa9894 = snd_soc_component_get_drvdata(component);
++	struct regmap *regmap = dev_get_regmap(component->dev, NULL);
++	unsigned int rev;
++	int ret, i;
++
++	ret = regmap_read(regmap, TFA9894_REVISIONNUMBER, &rev);
++	if (ret) {
++		dev_err(component->dev, "Failed to read revision: %d\n", ret);
++		return ret;
++	}
++
++	dev_info(component->dev, "TFA9894 revision: 0x%04x\n", rev);
++
++	/* Find matching revision */
++	for (i = 0; i < ARRAY_SIZE(tfa9894_revs); ++i) {
++		if (tfa9894_revs[i]->rev == rev) {
++			tfa9894->rev = tfa9894_revs[i];
++			break;
++		}
++	}
++
++	if (!tfa9894->rev) {
++		dev_warn(component->dev, "Unsupported revision: 0x%04x\n", rev);
++		/* Use default settings */
++		tfa9894->rev = &tfa9894_rev_a;
++	}
++
++	/* Apply device-specific initialization */
++	if (tfa9894->rev->init) {
++		ret = tfa9894->rev->init(regmap);
++		if (ret) {
++			dev_err(component->dev, "Device initialization failed: %d\n", ret);
++			return ret;
++		}
++	}
++
++	return 0;
++}
++
++static const struct snd_soc_component_driver tfa9894_component = {
++	.probe = tfa9894_component_probe,
++	.controls = tfa9894_controls,
++	.num_controls = ARRAY_SIZE(tfa9894_controls),
++	.dapm_widgets = tfa9894_dapm_widgets,
++	.num_dapm_widgets = ARRAY_SIZE(tfa9894_dapm_widgets),
++	.dapm_routes = tfa9894_dapm_routes,
++	.num_dapm_routes = ARRAY_SIZE(tfa9894_dapm_routes),
++	.use_pmdown_time = 1,
++	.endianness = 1,
++};
++
++static int tfa9894_i2c_probe(struct i2c_client *i2c)
++{
++	struct device *dev = &i2c->dev;
++	struct tfa9894 *tfa9894;
++	struct regmap *regmap;
++	unsigned int rev;
++	int ret;
++
++	tfa9894 = devm_kzalloc(dev, sizeof(*tfa9894), GFP_KERNEL);
++	if (!tfa9894)
++		return -ENOMEM;
++
++	i2c_set_clientdata(i2c, tfa9894);
++
++	tfa9894->vddd_supply = devm_regulator_get(dev, "vddd");
++	if (IS_ERR(tfa9894->vddd_supply))
++		return dev_err_probe(dev, PTR_ERR(tfa9894->vddd_supply),
++				     "Failed to get vddd regulator\n");
++
++	ret = regulator_enable(tfa9894->vddd_supply);
++	if (ret) {
++		dev_err(dev, "Failed to enable vddd regulator: %d\n", ret);
++		return ret;
++	}
++
++	regmap = devm_regmap_init_i2c(i2c, &tfa9894_regmap);
++	if (IS_ERR(regmap)) {
++		ret = PTR_ERR(regmap);
++		dev_err(dev, "Failed to allocate regmap: %d\n", ret);
++		goto err_regulator;
++	}
++
++	/* Verify this is actually a TFA9894 */
++	ret = regmap_read(regmap, TFA9894_REVISIONNUMBER, &rev);
++	if (ret) {
++		dev_err(dev, "Failed to read revision register: %d\n", ret);
++		goto err_regulator;
++	}
++
++	if ((rev & 0xff) != TFA9894_REVISION) {
++		dev_err(dev, "Unsupported device revision: 0x%x\n", rev & 0xff);
++		ret = -ENODEV;
++		goto err_regulator;
++	}
++
++	ret = devm_snd_soc_register_component(dev, &tfa9894_component,
++					      &tfa9894_dai, 1);
++	if (ret) {
++		dev_err(dev, "Failed to register component: %d\n", ret);
++		goto err_regulator;
++	}
++
++	return 0;
++
++err_regulator:
++	regulator_disable(tfa9894->vddd_supply);
++	return ret;
++}
++
++static void tfa9894_i2c_remove(struct i2c_client *i2c)
++{
++	struct tfa9894 *tfa9894 = i2c_get_clientdata(i2c);
++
++	regulator_disable(tfa9894->vddd_supply);
++}
++
++static const struct of_device_id tfa9894_of_match[] = {
++	{ .compatible = "nxp,tfa9894", },
++	{ .compatible = "goodix,tfa9894", },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, tfa9894_of_match);
++
++static const struct i2c_device_id tfa9894_i2c_id[] = {
++	{ "tfa9894" },
++	{ }
++};
++MODULE_DEVICE_TABLE(i2c, tfa9894_i2c_id);
++
++static struct i2c_driver tfa9894_i2c_driver = {
++	.driver = {
++		.name = "tfa9894",
++		.of_match_table = tfa9894_of_match,
++	},
++	.probe = tfa9894_i2c_probe,
++	.remove = tfa9894_i2c_remove,
++	.id_table = tfa9894_i2c_id,
++};
++module_i2c_driver(tfa9894_i2c_driver);
++
++MODULE_DESCRIPTION("ASoC NXP/Goodix TFA9894 speaker amplifier driver");
++MODULE_AUTHOR("Your Name <your.email@example.com>");
++MODULE_LICENSE("GPL");
+-- 
+2.51.0
+
