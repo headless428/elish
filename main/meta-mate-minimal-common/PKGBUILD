@@ -1,0 +1,20 @@
+_mode=cross
+_nodeps=true
+pkgname=meta-mate-minimal-common
+pkgdesc="Minimal common metapackage for the MATE DE"
+pkgver=1.0
+pkgrel=2
+_arches=all
+arch=(
+    x86_64
+    aarch64
+    armv7h
+)
+license=(GPL3)
+depends=(
+    networkmanager
+    xdg-desktop-portal-gtk
+    xdg-user-dirs-gtk
+    iio-sensor-proxy
+    nm-connection-editor
+)
