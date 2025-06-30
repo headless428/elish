@@ -1,0 +1,44 @@
+# Maintainer: Devin Lin <devin@kde.org>
+# Adapted for Kupfer Linux: @comradeFreeman
+_mode=host
+pkgname=deviceinfo
+pkgdesc="Library to detect and configure devices"
+pkgver=0.2.3
+pkgrel=1
+_arches=specific
+arch=(
+    x86_64
+    aarch64
+    armv7h
+)
+license=(GPL-3.0-only)
+url="https://gitlab.com/ubports/development/core/deviceinfo"
+depends=(
+    gtest
+)
+makedepends=(
+    cmake
+    extra-cmake-modules
+    gtest
+    samurai
+    yaml-cpp
+)
+source=("https://gitlab.com/ubports/development/core/deviceinfo/-/archive/$pkgver/deviceinfo-$pkgver.tar.gz")
+sha256sums=("031b0922d74b13c68419ae7405157b7b2fcf54c64979aa439bab65906edf4069")
+
+
+build() {
+  cmake -B build -S "${pkgname}-${pkgver}" \
+    -DDISABLE_TESTS=ON \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DBUILD_SHARED_LIBS=True \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCONFIG_PATH=/etc/deviceinfo \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

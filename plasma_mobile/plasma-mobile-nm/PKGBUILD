@@ -6,8 +6,8 @@ _mode=host
 pkgname=plasma-mobile-nm
 _pkgname=plasma-nm
 pkgdesc="Plasma applet written in QML for managing network connections - Mobile Edition"
-pkgver=5.27.4.r0.gbeccd5e
-pkgrel=2
+pkgver=6.4.0.r0.geed7b41
+pkgrel=1
 _arches=all
 arch=(
     aarch64
@@ -22,18 +22,49 @@ conflicts=(
     "${_pkgname}"
 )
 depends=(
+    glib2
+    glibc
+    kcmutils
+    kcolorscheme
+    kcompletion
+    kconfig
+    kcoreaddons
+    kdbusaddons
+    kdeclarative
+    ki18n
+    kio
+    kirigami
+    knotifications
+    kquickcharts
+    ksvg
+    kwallet
+    kwidgetsaddons
+    kwindowsystem
+    libnm
+    libplasma
+    modemmanager-qt
+    networkmanager-qt
     plasma-workspace
-    modemmanager-qt5
-    networkmanager-qt5
-    qca-qt5
+    prison
+    qca-qt6
+    qcoro-qt6
+    qt6-base
+    qt6-declarative
+    solid
     mobile-broadband-provider-info
+    kirigami-addons
+    gcc-libs
 )
 makedepends=(
     extra-cmake-modules
     openconnect
+    qt6-webengine
 )
-optdepends=("openconnect: Cisco AnyConnect VPN plugin")
-_commit=beccd5e389d2c0860b7ea7404b842ad550c55013
+optdepends=(
+    "openconnect: Cisco AnyConnect VPN plugin"
+    "qt6-webengine: Cisco AnyConnect VPN plugin"
+)
+_commit=eed7b41df0cff48cf25fb6cea1a6c47abeb5eeb6
 source=(
     "git+https://invent.kde.org/plasma/plasma-nm.git#commit=$_commit"
 )
@@ -49,7 +80,7 @@ pkgver() {
 build() {
     cmake -B build -S $_pkgname \
         -DBUILD_TESTING=OFF \
-        -DBUILD_MOBILE=True
+        -DBUILD_MOBILE=True # \ -DQT_MAJOR_VERSION=6
     cmake --build build
 }
 

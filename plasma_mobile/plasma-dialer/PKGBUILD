@@ -5,8 +5,8 @@
 _mode=host
 pkgname=plasma-dialer
 pkgdesc="Phone Dialer for Plasma Mobile"
-pkgver=23.01.0.r0.g0eb7343
-pkgrel=2
+pkgver=6.4.1.r0.g4799ccf
+pkgrel=1
 _arches=all
 arch=(
     x86_64
@@ -15,31 +15,25 @@ arch=(
 )
 license=(GPL-3.0-or-later)
 depends=(
+    kdbusaddons
     desktop-file-utils
-    kcontacts5
-    modemmanager-qt5
-    kpeople5
-    telepathy-qt
-    libphonenumber
-    kdbusaddons5
-    kirigami-addons5
-    knotifications5
-    telepathy-mission-control
-    pulseaudio-qt
-    kio5
-    qt5-declarative
-    qt5-feedback
-    qt5-quickcontrols2
-    qtmpris
-    callaudiod
+    ki18n
+    kcontacts
+    kpeople
+    knotifications
+    kio
+    kirigami-addons
     plasma-wayland-protocols
+    modemmanager-qt
+    libphonenumber
+    callaudiod
 )
 makedepends=(
     cmake
     extra-cmake-modules
-    kdoctools5
+    kdoctools
 )
-_commit=0eb7343125c472dd842d2b049332bc5086624acf
+_commit=4799ccf81a80f8293cc4cb536bb24f0e914749d6
 source=(
     "git+https://invent.kde.org/plasma-mobile/plasma-dialer.git#commit=$_commit"
 )

@@ -6,7 +6,7 @@
 _mode=host
 pkgname=spacebar
 pkgdesc="SMS and messaging application for Mobile Devices running Plasma"
-pkgver=23.01.0.r0.gab18e7e
+pkgver=6.4.1.r0.gecd468d
 pkgrel=2
 _arches=all
 arch=(
@@ -16,26 +16,29 @@ arch=(
 )
 license=(GPL-3.0-or-later)
 depends=(
-    kcontacts5
-    knotifications5
-    kirigami2
-    kirigami-addons5
-    kpeople5
-    ki18n5
-    qt5-quickcontrols2
-    modemmanager-qt5
-    telepathy-qt
-    libphonenumber
-    kdbusaddons5
-    kio5
     c-ares
+    futuresql-qt6
+    kconfig
+    kcoreaddons
+    kcontacts
+    kdbusaddons
+    ki18n
+    kio
+    kirigami
+    kirigami-addons
+    knotifications
+    kpeople
+    kwindowsystem
+    libphonenumber
+    modemmanager-qt
+    qcoro-qt6
+    qt6-declarative
 )
 makedepends=(
     cmake
     extra-cmake-modules
-    qcoro-qt5
 )
-_commit=ab18e7e36eefe3c9c3be37e5be2b4d1e08b2cbb6
+_commit=ecd468df6778b59d62268c93a1e164292d74a7fe
 source=(
     "git+https://invent.kde.org/plasma-mobile/spacebar.git#commit=$_commit"
 )
