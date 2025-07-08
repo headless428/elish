@@ -16,7 +16,7 @@ depends=(
     gnome-desktop
     wlroots0.19
     gsettings-desktop-schemas
-    pixman
+    pixman-kupfer
     libinput
     libxcb
     libxkbcommon
@@ -31,7 +31,7 @@ checkdepends=(
     xorg-server-xvfb
     xorg-xauth
     mutter-mobile
-    pixman
+    pixman-kupfer
 )
 makedepends=(
     cmake
