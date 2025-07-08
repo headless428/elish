@@ -12,7 +12,7 @@ arch=(
 )
 license=(GPL3)
 depends=(
-    plasma-mobile-nm
+    plasma-nm
     plasma-mobile-settings
     maliit-keyboard
     plasma-settings

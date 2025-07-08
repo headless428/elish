@@ -1,5 +1,6 @@
 # Maintainer: Danct12 <danct12@disroot.org>
 _mode=host
+_crossdirect=false
 pkgname=hfd-service
 pkgdesc="Service that manages human feedback devices on mobile devices"
 pkgver=0.2.3.r0.g98028b7
@@ -12,6 +13,7 @@ arch=(
 )
 license=(LGPL3)
 depends=(
+    accountsservice
     qt5-base
     qt5-feedback
     deviceinfo

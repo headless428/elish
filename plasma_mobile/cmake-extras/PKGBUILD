@@ -1,5 +1,6 @@
 # Maintainer: Robert Tari <robert at tari dot in>
 _mode=host
+_crossdirect=false
 pkgname=cmake-extras
 pkgdesc="A collection of add-ons for the CMake build tool"
 pkgver=1.8.r0.g1b33093

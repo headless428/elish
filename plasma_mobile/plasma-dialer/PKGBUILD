@@ -3,9 +3,10 @@
 # Contributor: Bhushan Shah <bhush94 at gmail dot com>
 # Contributor: Devin Lin <devin@kde.org>
 _mode=host
+_crossdirect=false
 pkgname=plasma-dialer
 pkgdesc="Phone Dialer for Plasma Mobile"
-pkgver=6.4.1.r0.g4799ccf
+pkgver=6.4.2.r0.gac7e1c3
 pkgrel=1
 _arches=all
 arch=(
@@ -33,7 +34,7 @@ makedepends=(
     extra-cmake-modules
     kdoctools
 )
-_commit=4799ccf81a80f8293cc4cb536bb24f0e914749d6
+_commit=ac7e1c3b9872afcb8da764b9ccadfe53e2c3aa2e
 source=(
     "git+https://invent.kde.org/plasma-mobile/plasma-dialer.git#commit=$_commit"
 )
