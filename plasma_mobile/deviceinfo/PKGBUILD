@@ -5,6 +5,7 @@ _crossdirect=false
 pkgname=deviceinfo
 pkgdesc="Library to detect and configure devices"
 pkgver=0.2.3
+pkgver=0.2.3.r0.g4423aab
 pkgrel=1
 _arches=specific
 arch=(
