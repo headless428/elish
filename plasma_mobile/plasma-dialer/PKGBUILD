@@ -16,6 +16,8 @@ arch=(
 )
 license=(GPL-3.0-or-later)
 depends=(
+    qt6-base
+    qt6-declarative
     kdbusaddons
     desktop-file-utils
     ki18n
