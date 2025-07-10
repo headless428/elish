@@ -35,6 +35,7 @@ makedepends=(
     cmake
     extra-cmake-modules
     kdoctools
+    vulkan-headers
 )
 _commit=ac7e1c3b9872afcb8da764b9ccadfe53e2c3aa2e
 source=(
