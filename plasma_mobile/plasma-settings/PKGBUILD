@@ -19,7 +19,6 @@ arch=(
 )
 license=("GPL3")
 url="https://invent.kde.org/plasma-mobile/plasma-settings"
-groups=()
 depends=(
     kcmutils
     plasma-workspace
