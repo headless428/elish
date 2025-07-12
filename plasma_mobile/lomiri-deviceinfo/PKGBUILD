@@ -2,7 +2,7 @@
 # Adapted for Kupfer Linux: @comradeFreeman
 _mode=host
 _crossdirect=false
-pkgname=deviceinfo
+pkgname=lomiri-deviceinfo
 pkgdesc="Library to detect and configure devices"
 pkgver=0.2.3.r0.g4423aab
 pkgrel=1
@@ -29,12 +29,12 @@ source=("git+$url.git#commit=$_commit")
 sha256sums=(SKIP)
 
 pkgver() {
-    cd "$pkgname"
+    cd deviceinfo
     git describe --long --abbrev=7  --tags "$_commit" | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
 }
 
 build() {
-  cmake -B build -S "${pkgname}" \
+  cmake -B build -S deviceinfo \
     -DDISABLE_TESTS=ON \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_INSTALL_LIBDIR=lib \

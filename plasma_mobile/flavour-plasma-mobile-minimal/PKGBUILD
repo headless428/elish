@@ -28,14 +28,11 @@ depends=(
 
 source=(
     plasma-mobile.lst
-    99-flashlight.rules
 )
 sha256sums=(
     97b49e8c1da4ce13194b04fa2a5367d9a50c5ffe33e40dc176d3fc9a569f5525
-    7bba5fb62d6fe3bc526f8e3661e83f2bf09bd4dd3da7f2ace4af08a63640393c
 )
 
 package() {
     install -Dm644 "$srcdir"/plasma-mobile.lst "$pkgdir"/etc/kupfer/systemd/plasma-mobile.lst
-    install -Dm644 "$srcdir"/99-flashlight.rules -t "$pkgdir"/usr/lib/udev/rules.d/
 }

@@ -38,11 +38,9 @@ makedepends=(
 _commit=975aac6efed75d6694abcd1b22d6dc0fe8001c0d
 source=(
     "git+https://invent.kde.org/plasma/plasma-mobile.git#commit=$_commit"
-    plasma-mobile.service
 )
 sha256sums=(
     SKIP
-    4e09f7eeae0d4c9fc7b1a9bbd1245a74809110999eadde85faba692556dec3de
 )
 
 pkgver() {
@@ -67,6 +65,6 @@ build() {
 package() {
     DESTDIR="$pkgdir" cmake --install build
     
-    install -Dm644 "$srcdir"/plasma-mobile.service \
+    install -Dm644 "$srcdir/$pkgname"/plasma-mobile.service \
         "$pkgdir"/usr/lib/systemd/system/plasma-mobile.service
 }
