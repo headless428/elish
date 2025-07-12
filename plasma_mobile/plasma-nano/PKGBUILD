@@ -19,7 +19,6 @@ arch=(
 )
 license=("GPL2")
 url="https://invent.kde.org/plasma/plasma-nano"
-
 groups=()
 depends=(
     plasma-workspace
