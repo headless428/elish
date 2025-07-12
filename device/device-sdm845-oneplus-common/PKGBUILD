@@ -1,8 +1,8 @@
 _mode=cross
 _nodeps=true
 pkgname=device-sdm845-oneplus-common
-pkgver=0.2
-pkgrel=6
+pkgver=0.3
+pkgrel=1
 _arches=specific
 arch=(aarch64)
 license=(MIT)
@@ -11,13 +11,16 @@ depends=(
     firmware-sdm845-oneplus
     meta-qbootctl
 )
+_hexagonrpc_commit=ba2ec41c9683e4375444433a50841dfa04da94c1
 source=(
     oneplus-common.conf
     rootston.ini
+    https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/${_hexagonrpc_commit}/device/community/device-oneplus-fajita/hexagonrpcd.confd
 )
 sha256sums=(
     57db7e1cbe2b5d4edd2c57298654bbcaba4e2014c5cbc745295394c3fe366c19
     3ecab866e26f244bd0e449f6b56b109f362aed3fa6c95738428b222cc5766cd6
+    11904ee6ceea5b0e7f74068cdbef627277b41a32a8d2642a61f1e9ea79b80784
 )
 install=sdm845.install
 
@@ -25,4 +28,7 @@ package() {
     install -Dm644 "$srcdir"/oneplus-common.conf "$pkgdir"/etc/kupfer/mkinitcpio.conf.d/oneplus-common.conf
 
     install -Dm644 "$srcdir"/rootston.ini "$pkgdir"/etc/phosh/rootston.ini
+
+    install -Dm644 "$srcdir"/hexagonrpcd.confd \
+            "$pkgdir"/usr/share/hexagonrpcd/hexagonrpcd-sdsp.confd
 }

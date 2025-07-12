@@ -1,13 +1,15 @@
 [Unit]
 Description=Hexagonrpcd SDSP Daemon to support Qualcomm Hexagon SDSP virtual filesystem
-Requires=dev-fastrpc\x2dsdsp.device
-After=dev-fastrpc\x2dsdsp.device
+ConditionPathExists=/usr/share/hexagonrpcd/hexagonrpcd-sdsp.conf
+ConditionPathExists=/dev/fastrpc-sdsp
 
 [Service]
+EnvironmentFile=/usr/share/hexagonrpcd/hexagonrpcd-sdsp.conf
+ExecStart=/usr/bin/hexagonrpcd -f /dev/fastrpc-sdsp -d sdsp -s -R ${hexagonrpcd_fw_dir}
+Restart=always
+RestartSec=3
 User=fastrpc
 Group=fastrpc
-EnvironmentFile=/etc/conf.d/hexagonrpcd-sdsp
-ExecStart=/usr/bin/hexagonrpcd -f /dev/fastrpc-sdsp -d sdsp -s -R ${hexagonrpcd_fw_dir}
 
 [Install]
 WantedBy=multi-user.target

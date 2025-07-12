@@ -1,10 +1,10 @@
 # Maintainer: Raihan Ahamed (raihan2000) <raihan1999ahamed@gmail.com>
 _mode=host
 _crossdirect=false
-pkgname=(hexagonrpcd)
+pkgname=hexagonrpcd
 pkgdesc="Qualcomm HexagonFS daemon"
 pkgver=0.3.2.r0.gb7eff23
-pkgrel=1
+pkgrel=2
 _arches=all
 arch=(
     x86_64
@@ -12,7 +12,7 @@ arch=(
     aarch64
 )
 license=(GPL-3.0-or-later)
-url="https://gitlab.com/sdm670-mainline/hexagonrpc"
+url="https://github.com/linux-msm/hexagonrpc"
 depends=(glibc)
 makedepends=(
     linux-headers
@@ -22,18 +22,18 @@ makedepends=(
 _commit=b7eff23db1b11541d11175bd3f42bd4c85214baf  # tags/0.3.2^0
 _fastrpc_commit=1a78a5e54a75019e5d02e96f19ec0575212398b4
 source=(
-    "git+https://gitlab.com/sdm670-mainline/hexagonrpc.git#commit=$_commit"
+    "git+https://github.com/linux-msm/hexagonrpc.git#commit=$_commit"
     "https://gitlab.alpinelinux.org/alpine/aports/-/raw/${_fastrpc_commit}/community/hexagonrpcd/10-fastrpc.rules"
     hexagonrpcd-adsp-rootpd.service
     hexagonrpcd-adsp-sensorspd.service
     hexagonrpcd-sdsp.service
 )
 sha256sums=(
-    58ad8305f9cc06885dd2e589ed8637b1b8428f6930c7f36001b6b4570cfabd81
+    SKIP
     41dfc4e8c4fd88f461a5a6e4a4e86849eb302f8bcb2b5ce2efa9690f5415d52d
-    c89cb83fc7fecb232f530bcd60a3dd2d6846426f7c90173a1e078c6e15dc0bc0
-    c69215694bedbc366fb9aebc8c6c08f27bb612753626f1083b4d30fcefd2fa04
-    132aff498f306dd1951ae00aaae20b3b8df57d0c6bc92cb579de0e127cac73c4
+    29ef6a1976043e0ded8a8e28ead0f8b0fa8a59b2a14934201aaf1889b5e2fdc5
+    0f02419dd10ec3ceddb0fe5d0a3f7a886fe9d69e5eafe846c0c78c659f1ba99d
+    7e30f5db7dc6f2aa2474aef33004b9fa2f9095e3edb86f926944a6321b5c2463
 )
 
 pkgver() {
@@ -53,9 +53,13 @@ package() {
       install -Dm644 /dev/stdin "$pkgdir/usr/lib/sysusers.d/fastrpc.conf"
 
     # Allow access for FastRPC node for FastRPC user/group
-    install -Dm 644 "$srcdir"/10-fastrpc.rules -t "$pkgdir"/usr/lib/udev/rules.d/
+    install -Dm 644 "$srcdir"/10-fastrpc.rules \
+            -t "$pkgdir"/usr/lib/udev/rules.d/
 
-    install -Dm755 "$srcdir"/$pkgname-adsp-rootpd.service "$pkgdir"/usr/lib/systemd/system/$pkgname-adsp-rootpd.service
-    install -Dm755 "$srcdir"/$pkgname-adsp-sensorspd.service "$pkgdir"/usr/lib/systemd/system/$pkgname-adsp-sensorspd.service
-    install -Dm755 "$srcdir"/$pkgname-sdsp.service "$pkgdir"/usr/lib/systemd/system/$pkgname-sdsp.service
+    install -Dm755 "$srcdir"/$pkgname-adsp-rootpd.service \
+            "$pkgdir"/usr/lib/systemd/system/$pkgname-adsp-rootpd.service
+    install -Dm755 "$srcdir"/$pkgname-adsp-sensorspd.service \
+            "$pkgdir"/usr/lib/systemd/system/$pkgname-adsp-sensorspd.service
+    install -Dm755 "$srcdir"/$pkgname-sdsp.service \
+            "$pkgdir"/usr/lib/systemd/system/$pkgname-sdsp.service
 }

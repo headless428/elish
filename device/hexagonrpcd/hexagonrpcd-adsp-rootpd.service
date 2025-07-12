@@ -1,13 +1,15 @@
 [Unit]
 Description=Hexagonrpcd ADSP RootPD Daemon to support Qualcomm Hexagon ADSP virtual filesystem for RootPD
-Requires=dev-fastrpc\x2dadsp.device
-After=dev-fastrpc\x2dadsp.device
+ConditionPathExists=/usr/share/hexagonrpcd/hexagonrpcd-adsp-rootpd.conf
+ConditionPathExists=/dev/fastrpc-adsp
 
 [Service]
+EnvironmentFile=/usr/share/hexagonrpcd/hexagonrpcd-adsp-rootpd.conf
+ExecStart=/usr/bin/hexagonrpcd -f /dev/fastrpc-adsp -d adsp -R ${hexagonrpcd_fw_dir}
+Restart=always
+RestartSec=3
 User=fastrpc
 Group=fastrpc
-EnvironmentFile=/etc/conf.d/hexagonrpcd-adsp-rootpd
-ExecStart=/usr/bin/hexagonrpcd -f /dev/fastrpc-adsp -d adsp -R ${hexagonrpcd_fw_dir}
 
 [Install]
 WantedBy=multi-user.target
