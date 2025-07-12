@@ -5,7 +5,7 @@ _mode=host
 pkgname=plasma-mobile-settings
 pkgdesc="Settings files for Plasma Mobile"
 pkgver=1.0
-pkgrel=1
+pkgrel=2
 _arches=all
 arch=(
     x86_64
