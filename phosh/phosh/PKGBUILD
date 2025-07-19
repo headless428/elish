@@ -5,7 +5,7 @@
 _mode=host
 pkgname=phosh
 pkgdesc="A pure Wayland shell prototype for GNOME on mobile devices"
-pkgver=0.48.0
+pkgver=0.48.0.r0.g34dbd11
 pkgrel=1
 _arches=specific
 arch=(
@@ -58,15 +58,20 @@ optdepends=("iio-sensor-proxy: accelerometer and other sensors"
             "xdg-desktop-portal-gtk: for screenshot support"
             "xdg-desktop-portal-wlr: for screencasts support")
 
+_commit="34dbd11bbe0d64c526814c502ef533fead1ac9a9"
 source=(
-        "git+${url}.git#tag=v${pkgver}" # v0.48.0
+        "git+${url}.git#commit=$_commit"
         pam_phosh
 )
 sha256sums=(
         SKIP
         "b7793f80c533e84ad8adfe8bb46c69f107575e724aa9b53b41f370baa37e4fd5"
 )
-validpgpkeys=("0DB3932762F78E592F6522AFBB5A2C77584122D3")
+
+pkgver() {
+    cd "$pkgname"
+    git describe --long --abbrev=7 --tags "$_commit" | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
 
 prepare() {
   cd phosh
