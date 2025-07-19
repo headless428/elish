@@ -3,7 +3,7 @@
 _mode=host
 pkgname=purple-telegram
 pkgdesc="Purple Telegram plugin"
-pkgver=1.4.7.r4.gb08f30c
+pkgver=1.4.7.r3.gb08f30c
 pkgrel=1
 _arches=all
 arch=(
@@ -18,7 +18,10 @@ depends=(
     libpurple
     libwebp
 )
-makedepends=(git)
+makedepends=(
+    git
+    xxd
+)
 _commit="b08f30c801fec10c50c33881fd63545215fa1ec4"
 source=($pkgname::git+$url.git#commit=$_commit)
 sha256sums=(SKIP)

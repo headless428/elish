@@ -18,6 +18,7 @@ depends=(
     libhandy
     presage
     wayland-protocols
+    glib2-devel
 )
 makedepends=(
     meson

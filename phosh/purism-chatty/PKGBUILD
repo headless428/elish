@@ -14,17 +14,33 @@ arch=(
 license=(GPL)
 url=https://gitlab.gnome.org/World/Chatty
 depends=(
+    cairo
+    dconf
     evolution-data-server
     feedbackd
+    gcc-libs
+    gdk-pixbuf2
+    glib2
+    glibc
     gnome-desktop-4
+    gstreamer
     gtk4
+    gtksourceview5
+    hicolor-icon-theme
     libadwaita
+    libcmatrix
     libmm-glib
     libolm
+    libphonenumber
     libpurple
+    libspelling
+    pango
+    sqlite
 )
 makedepends=(
+    appstream
     git
+    glib2-devel
     itstool
     meson
     ninja
@@ -54,6 +70,7 @@ prepare() {
 }
 
 build() {
+    export CXXFLAGS+=" -D_GTHREAD_USE_COND_INIT_FUNC"
     arch-meson Chatty output
     ninja -C output
 }
