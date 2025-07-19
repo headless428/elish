@@ -11,7 +11,8 @@ arch=(
 license=(GPL3+)
 url=https://gitlab.gnome.org/guidog/stevia
 provides=(phosh-osk)
-conflicts=(phosh-osk)
+conflicts=(phosh-osk-stub)
+replaces=(phosh-osk-stub)
 depends=(
     feedbackd
     phoc

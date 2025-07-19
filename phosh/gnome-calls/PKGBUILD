@@ -51,15 +51,15 @@ pkgver() {
 }
 
 prepare() {
-  cd calls
-  git submodule--helper update --init
+    cd calls
+    git submodule--helper update --init
 }
 
 build() {
-  arch-meson calls output
-  ninja -C output
+    arch-meson calls output
+    ninja -C output
 }
 
 package() {
-  DESTDIR="$pkgdir" ninja -C output install
+    DESTDIR="$pkgdir" ninja -C output install
 }

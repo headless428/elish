@@ -53,19 +53,20 @@ checkdepends=(
     xorg-server-xvfb
     xorg-xauth
 )
-optdepends=("iio-sensor-proxy: accelerometer and other sensors"
-            "feedbackd: haptic/visual/audio feedback"
-            "xdg-desktop-portal-gtk: for screenshot support"
-            "xdg-desktop-portal-wlr: for screencasts support")
-
+optdepends=(
+    "iio-sensor-proxy: accelerometer and other sensors"
+    "feedbackd: haptic/visual/audio feedback"
+    "xdg-desktop-portal-gtk: for screenshot support"
+    "xdg-desktop-portal-wlr: for screencasts support"
+)
 _commit="34dbd11bbe0d64c526814c502ef533fead1ac9a9"
 source=(
-        "git+${url}.git#commit=$_commit"
-        pam_phosh
+    "git+${url}.git#commit=$_commit"
+    pam_phosh
 )
 sha256sums=(
-        SKIP
-        "b7793f80c533e84ad8adfe8bb46c69f107575e724aa9b53b41f370baa37e4fd5"
+    SKIP
+    "b7793f80c533e84ad8adfe8bb46c69f107575e724aa9b53b41f370baa37e4fd5"
 )
 
 pkgver() {
@@ -74,17 +75,17 @@ pkgver() {
 }
 
 prepare() {
-  cd phosh
-  # Run meson once to setup the git submodule for libcall-ui as it should not be packaged
-  meson setup -D gtk_doc=false prep
+    cd "$pkgname"
+    # Run meson once to setup the git submodule for libcall-ui as it should not be packaged
+    meson setup -D gtk_doc=false prep
 }
 
 build() {
-  arch-meson --libexecdir=/usr/lib/phosh  \
-    -D tests=true -D phoc_tests=disabled \
-    -D man=true -D gtk_doc=false -D callui-i18n=true \
-    -D lockscreen-plugins=true phosh build 
-  meson compile -C build
+    arch-meson --libexecdir=/usr/lib/phosh  \
+      -D tests=true -D phoc_tests=disabled \
+      -D man=true -D gtk_doc=false -D callui-i18n=true \
+      -D lockscreen-plugins=true phosh build
+    meson compile -C build
 }
 
 check() {
@@ -92,10 +93,10 @@ check() {
 }
 
 package() {
-  DESTDIR="${pkgdir}" meson install -C build
-  # make squeekboard the default keyboard 
-  mkdir -p "$pkgdir"/usr/share/applications
-  ln -s sm.puri.Squeekboard.desktop "$pkgdir"/usr/share/applications/sm.puri.OSK0.desktop
+    DESTDIR="${pkgdir}" meson install -C build
+    # make squeekboard the default keyboard
+    mkdir -p "$pkgdir"/usr/share/applications
+    ln -s sm.puri.Squeekboard.desktop "$pkgdir"/usr/share/applications/sm.puri.OSK0.desktop
 
-  install -Dm644 "$srcdir"/pam_phosh "$pkgdir"/etc/pam.d/phosh
+    install -Dm644 "$srcdir"/pam_phosh "$pkgdir"/etc/pam.d/phosh
 }

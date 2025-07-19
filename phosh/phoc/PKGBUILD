@@ -30,7 +30,7 @@ depends=(
 checkdepends=(
     xorg-server-xvfb
     xorg-xauth
-    mutter-mobile
+    mutter
     pixman-kupfer
 )
 makedepends=(
@@ -57,18 +57,18 @@ pkgver() {
 }
 
 prepare() {
-  cd "${pkgname}"
+    cd "${pkgname}"
 }
 
 build() {
-  arch-meson "${pkgname}" build -Dembed-wlroots=disabled --wrap-mode=default
-  meson compile -C build
+    arch-meson "${pkgname}" build -Dembed-wlroots=disabled --wrap-mode=default
+    meson compile -C build
 }
 
 check() {
-  LC_ALL=C.UTF-8 WLR_RENDERER=pixman xvfb-run meson test -C build --print-errorlogs
+    LC_ALL=C.UTF-8 WLR_RENDERER=pixman xvfb-run meson test -C build --print-errorlogs
 }
 
 package() {
-  DESTDIR="${pkgdir}" meson install -C build
+    DESTDIR="${pkgdir}" meson install -C build
 }

@@ -33,19 +33,19 @@ pkgver() {
 }
 
 prepare() {
-  cd $pkgname
-  ./autogen.sh
+    cd $pkgname
+    ./autogen.sh
 }
 
 build() {
-  cd $pkgname
-  ./configure --prefix=/usr --with-openssl
-  # Fight unused direct deps
-  sed -i -e "s/ -shared / $LDFLAGS\0 /g" libtool
-  make
+    cd $pkgname
+    ./configure --prefix=/usr --with-openssl
+    # Fight unused direct deps
+    sed -i -e "s/ -shared / $LDFLAGS\0 /g" libtool
+    make
 }
 
 package() {
-  cd $pkgname
-  make DESTDIR="$pkgdir" install
+    cd $pkgname
+    make DESTDIR="$pkgdir" install
 }
