@@ -4,7 +4,10 @@ pkgname=base-kupfer
 pkgver=0.3
 pkgrel=1
 _arches=specific
-arch=(aarch64)
+arch=(
+    aarch64
+    armv7h
+)
 license=(MIT)
 depends=(
     alsa-ucm-conf

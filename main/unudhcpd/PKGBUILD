@@ -6,6 +6,7 @@ pkgrel=1
 _arches=specific
 arch=(
     x86_64
+    armv7h
     aarch64
 )
 license=(GPL-3.0-or-later)
