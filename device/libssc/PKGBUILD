@@ -5,9 +5,8 @@ pkgname=libssc
 pkgdesc="Library to expose Qualcomm Sensor Core sensors"
 pkgver=0.2.2.r0.g8c706d4
 pkgrel=1
-_arches=all
+_arches=specific
 arch=(
-    x86_64
     armv7h
     aarch64
 )

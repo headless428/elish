@@ -6,7 +6,10 @@ pkgdesc="Userspace reference for net/qrtr in the Linux kernel"
 pkgver=1.1.r5.g5923eea
 pkgrel=1
 _arches=specific
-arch=(aarch64)
+arch=(
+    aarch64
+    armv7h
+)
 license=(BSD-3-Clause)
 url="https://github.com/linux-msm/$_pkgname"
 provides=("$_pkgname")
