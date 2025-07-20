@@ -14,6 +14,7 @@ pkgrel=2
 _arches=specific
 arch=(
     aarch64
+    armv7h
 )
 license=(custom)
 url=https://gitlab.freedesktop.org/pixman/pixman/
@@ -43,8 +44,8 @@ build() {
     -D loongson-mmi=disabled \
     -D vmx=disabled \
     -D arm-simd=disabled \
-    -D neon=disabled \
-    -D a64-neon=enabled \
+    -D neon=$([[ $CARCH == armv7h ]] && echo enabled || echo disabled) \
+    -D a64-neon=$([[ $CARCH == aarch64 ]] && echo enabled || echo disabled) \
     -D rvv=disabled \
     -D mmx=disabled \
     -D sse2=disabled \
