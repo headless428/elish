@@ -4,7 +4,10 @@ pkgname=boot-android-common
 pkgver=0.1
 pkgrel=2
 _arches=specific
-arch=(aarch64)
+arch=(
+    armv7h
+    aarch64
+)
 license=(MIT)
 depends=(
     boot-android-bootimg-updater

@@ -3,8 +3,9 @@ pkgname=reboot-mode
 pkgdesc="Reboot the device to a specific mode"
 pkgver=1.0.0.r0.gae8b37b
 pkgrel=1
-_arches=all
+_arches=specific
 arch=(
+    armv7h
     aarch64
     x86_64
 )

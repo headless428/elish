@@ -3,10 +3,10 @@ _nodeps=true
 pkgname=boot-android-bootimg-updater
 pkgver=0.4
 pkgrel=1
-_arches=all
+_arches=specific
 arch=(
+    armv7h
     aarch64
-    x86_64
 )
 license=(MIT)
 depends=(mkbootimg-git)

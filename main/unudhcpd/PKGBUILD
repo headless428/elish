@@ -1,12 +1,14 @@
-_mode=cross
+_mode=host
+_crossdirect=false
 pkgname=unudhcpd
 pkgdesc="Extremely basic DHCP server that only issues 1 IP address to any client"
 pkgver=0.2.1.r3.g73ff39a
 pkgrel=1
 _arches=specific
 arch=(
-    x86_64
+    armv7h
     aarch64
+    x86_64
 )
 license=(GPL-3.0-or-later)
 url=https://gitlab.com/postmarketOS/unudhcpd

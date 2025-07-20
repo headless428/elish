@@ -1,8 +1,8 @@
 _mode=cross
 pkgname=arm-unknown-linux-gnueabihf-bin
 pkgdesc="armv7h crosscompiler binaries from ArchlinuxARM"
-pkgver=20220530
-pkgrel=2
+pkgver=14.1.1
+pkgrel=1
 _arches=specific
 arch=(x86_64)
 license=(
@@ -24,10 +24,8 @@ provides=(
     arm-unknown-linux-gnueabihf-glibc
     arm-unknown-linux-gnueabihf-linux-api-headers
 )
-source=("https://archlinuxarm.org/builder/xtools/x-tools7h.tar.xz")
-sha256sums=(
-    92974755f86fe13c3b2536e62c4ade0ba03964a92f55c7e712884160bf0d6d5a
-)
+source=("https://archlinuxarm.org/builder/xtools/$pkgver/x-tools7h.tar.xz")
+sha256sums=(7e0359466592a917eff7e1744a027706b9e083726cf49c2f4592d587a3dfa93f)
 noextract=(
     x-tools7h.tar.xz
 )
