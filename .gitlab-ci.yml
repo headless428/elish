@@ -52,7 +52,7 @@ check_formatting:
     changes:
       - '[a-z]*/*/*'
   variables:
-    buildarch: "aarch64"
+    buildarches: "aarch64 armv7h"
     FALLBACK_CACHE_KEY: build-dev
     PACKAGER_NAME: "Kupfer Test CI"
     PACKAGER_EMAIL: "kupfer@kupfer.cu"
@@ -85,7 +85,7 @@ check_formatting:
     - cd /kupfer/pkgbuilds
     # FIXME: building cross/ prevents these packages from getting dropped; will be fixed by proper multiarch support
     - script -e --log-out "$LOGFILE" -c "kupferbootstrap -v packages build --arch 'x86_64' $(echo cross/*/PKGBUILD | xargs -n1 dirname | xargs)"
-    - script -e --log-out "$LOGFILE" -c "kupferbootstrap -v packages build --arch '$buildarch' all"
+    - for buildarch in $buildarches; do script -e --log-out "$LOGFILE" -c "kupferbootstrap -v packages build --arch '$buildarch' all" ; done
     - 'cd /kupfer/pkgbuilds && ./.gitlab/check_modified.sh'
     - cd /kupfer/packages
     - rm -rf */kupfer_local
