@@ -6,10 +6,10 @@ pkgname=plasma-mobile-settings
 pkgdesc="Settings files for Plasma Mobile"
 pkgver=1.0
 pkgrel=2
-_arches=all
+_arches=specific
 arch=(
     x86_64
-    armv7h
+#    armv7h
     aarch64
 )
 license=(GPL-3.0-or-later)

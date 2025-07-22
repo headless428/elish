@@ -5,10 +5,10 @@ pkgname=hfd-service
 pkgdesc="Service that manages human feedback devices on mobile devices"
 pkgver=0.2.3.r0.g98028b7
 pkgrel=1
-_arches=all
+_arches=specific
 arch=(
     x86_64
-    armv7h
+#    armv7h
     aarch64
 )
 license=(LGPL3)

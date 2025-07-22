@@ -4,10 +4,10 @@ pkgname=flavour-plasma-mobile-minimal
 pkgdesc="Kupfer flavour: The Qt-based Plasma Mobile desktop environment (minimal edition)"
 pkgver=6.4
 pkgrel=1
-_arches=all
+_arches=specific
 arch=(
     x86_64
-    armv7h
+#    armv7h
     aarch64
 )
 license=(GPL3)

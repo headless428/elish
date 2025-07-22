@@ -4,10 +4,10 @@ pkgname=plasma-mobile-sounds
 pkgdesc="Sound Theme for Plasma Mobile by KDE"
 pkgver=0.1.r12.gada709b
 pkgrel=1
-_arches=all
+_arches=specific
 arch=(
     x86_64
-    armv7h
+#    armv7h
     aarch64
 )
 license=(
