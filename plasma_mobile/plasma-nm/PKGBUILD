@@ -1,0 +1,64 @@
+# Maintainer: Lukas Timmermann (LaT3St) <linux@timmermann.space>
+# This package already exists via ALARM, correct! But the armv7h variant is outdated.
+_mode=host
+_crossdirect=on
+pkgname=plasma-nm
+pkgdesc="Plasma applet written in QML for managing network connections"
+pkgver=6.4.3
+_dirver="$(echo $pkgver | cut -d. -f1-3)"
+pkgrel=1
+_arches=specific
+arch=(armv7h)
+license=(GPL-2.0-or-later)
+url="https://kde.org/plasma-desktop/"
+depends=(
+    gcc-libs
+    glib2
+    glibc
+    kcmutils
+    kcolorscheme
+    kcompletion
+    kconfig
+    kcoreaddons
+    kdbusaddons
+    kdeclarative
+    ki18n
+    kio
+    kirigami
+    kirigami-addons
+    knotifications
+    kquickcharts
+    ksvg
+    kwallet
+    kwidgetsaddons
+    kwindowsystem
+    libnm
+    libplasma
+    modemmanager-qt
+    networkmanager-qt
+    plasma-workspace
+    prison
+    qca-qt6
+    qcoro
+    qt6-base
+    qt6-declarative
+    solid
+)
+makedepends=(
+    extra-cmake-modules
+    qt5-tools
+)
+source=(https://download.kde.org/stable/plasma/$_dirver/$pkgname-$pkgver.tar.xz)
+sha256sums=(67c38e3c0a54e90ae1237991142b9206463d43c2ead8edf5dd5bb7a16a46a13e)
+
+groups=(plasma)
+build() {
+  cmake -B build  -S $pkgname-$pkgver \
+    -DBUILD_OPENCONNECT=OFF \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
