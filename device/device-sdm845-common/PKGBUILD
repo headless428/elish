@@ -3,7 +3,7 @@ _nodeps=true
 pkgname=device-sdm845-common
 pkgdesc="Common package for Qualcomm SDM845 devices"
 pkgver=0.5
-pkgrel=8
+pkgrel=9
 _arches=specific
 arch=(aarch64)
 license=(MIT)
@@ -22,6 +22,7 @@ depends=(
     q6voiced
     bootmac
     hexagonrpcd
+    iio-sensor-proxy-ssc
 )
 _ucm_commit=70d89261a7d30273fba9c6e67a072699f9f88151
 _pmos_commit=bd4c139c4dca1ab5b3228adcf270d37b62db7f85

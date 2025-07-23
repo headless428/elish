@@ -3,7 +3,7 @@ _nodeps=true
 pkgname=device-sdm670-common
 pkgdesc="Common package for Qualcomm SDM670 devices"
 pkgver=0.1
-pkgrel=3
+pkgrel=4
 _arches=specific
 arch=(aarch64)
 license=(MIT)
@@ -22,6 +22,7 @@ depends=(
     meta-modem-qcom
     q6voiced
     bootmac
+    iio-sensor-proxy-ssc
 )
 _ucm_commit=ae7dee03e655fcb1aa68bb327397cd838cf99bb1
 _pmos_commit=801283d9f914a895ab2b331102788fc7261994a2
