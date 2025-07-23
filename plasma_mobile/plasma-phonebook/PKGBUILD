@@ -3,7 +3,6 @@
 # Contributor: Bhushan Shah <bhush94 at gmail dot com>
 # Contributor: Devin Lin <devin@kde.org>
 _mode=host
-_crossdirect=false
 pkgname=plasma-phonebook
 pkgdesc="Phonebook application for Mobile Devices running Plasma"
 pkgver=24.02.0.r67.gefe6130

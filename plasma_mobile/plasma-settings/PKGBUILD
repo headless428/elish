@@ -1,7 +1,6 @@
 # Maintainer: Devin Lin <devin@kde.org>
 # Adapted for Kupfer Linux: @comradeFreeman
 _mode=host
-_crossdirect=false
 pkgname=plasma-settings
 pkgdesc="Settings application for Plasma Mobile"
 pkgver=25.07.0.r0.ge63400d

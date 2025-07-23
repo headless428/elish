@@ -1,7 +1,6 @@
 # Maintainer: Lukas Timmermann (LaT3St) <linux@timmermann.space>
 # This package already exists via ALARM, correct! But the armv7h variant is outdated.
 _mode=host
-_crossdirect=on
 pkgname=plasma-nm
 pkgdesc="Plasma applet written in QML for managing network connections"
 pkgver=6.4.3

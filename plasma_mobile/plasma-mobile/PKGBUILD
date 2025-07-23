@@ -1,6 +1,5 @@
 # Contributor: Devin Lin <devin@kde.org>
 _mode=host
-_crossdirect=false
 pkgname=plasma-mobile
 pkgdesc="Plasma Mobile shell components."
 pkgver=6.4.2.r0.g975aac6

@@ -1,7 +1,6 @@
 # Maintainer: Devin Lin <devin@kde.org>
 # Adapted for Kupfer Linux: @comradeFreeman
 _mode=host
-_crossdirect=false
 pkgname=plasma-nano
 pkgdesc="A minimal plasma shell package intended for embedded devices."
 pkgver=6.4.2.r0.ga6fdcba

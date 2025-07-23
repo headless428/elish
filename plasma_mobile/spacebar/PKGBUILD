@@ -4,7 +4,6 @@
 # Contributor: Bhushan Shah <bhush94 at gmail dot com>
 # Contributor: Devin Lin <devin@kde.org>
 _mode=host
-#_crossdirect=true
 pkgname=spacebar
 pkgdesc="SMS and messaging application for Mobile Devices running Plasma"
 pkgver=6.4.2.r0.gc71736b
