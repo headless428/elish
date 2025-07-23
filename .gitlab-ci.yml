@@ -85,7 +85,7 @@ check_formatting:
     - cd /kupfer/pkgbuilds
     # FIXME: building cross/ prevents these packages from getting dropped; will be fixed by proper multiarch support
     - script -e --log-out "$LOGFILE" -c "kupferbootstrap -v packages build --arch 'x86_64' $(echo cross/*/PKGBUILD | xargs -n1 dirname | xargs)"
-    - for buildarch in $buildarches; do script -e --log-out "$LOGFILE" -c "kupferbootstrap -v packages build --arch '$buildarch' all" ; done
+    - for buildarch in $buildarches; do script -e --log-out "$LOGFILE" -c "kupferbootstrap -v packages clean src pkg -f &&  kupferbootstrap -v packages build --arch '$buildarch' all" ; done
     - 'cd /kupfer/pkgbuilds && ./.gitlab/check_modified.sh'
     - cd /kupfer/packages
     - rm -rf */kupfer_local
