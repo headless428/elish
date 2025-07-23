@@ -11,14 +11,14 @@ default:
   before_script: &before_script
     - |
       branch="${CI_COMMIT_BRANCH:-UNDEFINED_BRANCH}" ;
-      cd /app &&
+      cd /src &&
       current_commit="$(git describe --always --abbrev=41)"
       echo "Current KBS commit: '${current_commit}'"
       git log --max-count=1
       if [[ "$branch" != "$(git branch --show-current)" ]] && git remote update && dest_commit="$(git ls-remote origin 'refs/heads/*' | grep "refs/heads/${branch}\$" | cut -f1)" ; then
         if [[ -n "$dest_commit" ]] && [[ "$current_commit" != "$dest_commit" ]] ; then
           echo "switching local commit '${current_commit}' to remote commit '${dest_commit}'" &&
-          git checkout -f -b "$branch" "$dest_commit" && git log --max-count=1 && pip install -r requirements.txt --break-system-packages ;
+          git checkout -f -b "$branch" "$dest_commit" && git log --max-count=1 && /app/bin/pip install -r requirements.txt;
         else
           echo "KBS branch up to date with remote commit '$dest_commit'" ;
         fi
