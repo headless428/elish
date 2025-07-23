@@ -7,7 +7,6 @@ pkgver=0.2.2.r0.g8c706d4
 pkgrel=1
 _arches=specific
 arch=(
-    armv7h
     aarch64
 )
 license=(GPL-3.0)
