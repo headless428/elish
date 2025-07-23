@@ -6,18 +6,20 @@
 # Contributor: Pablo Lezeta <prflr88@gmail.com>
 _mode=host
 _crossdirect=false
-pkgname=iio-sensor-proxy
-pkgdesc="IIO accelerometer sensor to input device proxy"
+pkgname=iio-sensor-proxy-ssc
+_pkgname=iio-sensor-proxy
+pkgdesc="IIO accelerometer sensor to input device proxy; qcom snapdragon edition"
 pkgver=3.7.r0.gbfcf0c8
 pkgrel=1
-_arches=all
+_arches=specific
 arch=(
-    x86_64
     armv7h
     aarch64
 )
 license=(GPL2)
 url=https://gitlab.freedesktop.org/hadess/iio-sensor-proxy/
+provides=(iio-sensor-proxy)
+conflicts=(iio-sensor-proxy)
 depends=(
     systemd
     libgudev
@@ -65,20 +67,20 @@ sha256sums=(
 )
 
 pkgver() {
-    cd $pkgname
+    cd $_pkgname
     git describe --long --tags --abbrev=7 "$_commit" | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
 }
 
 prepare() {
-    cd $pkgname
+    cd $_pkgname
     for patchfile in "${srcdir}"/*.patch; do
         patch --forward --strip=1 --input="$patchfile"
     done
 }
 
 build() {
-    mkdir $pkgname/build
-    cd $pkgname/build
+    mkdir $_pkgname/build
+    cd $_pkgname/build
 
     arch-meson .. \
         -Dssc-support=true \
@@ -90,13 +92,13 @@ build() {
 }
 
 #check() {
-#    cd $pkgname/build
+#    cd $_pkgname/build
 #   needs French locale
 #   ninja test
 #}
 
 package() {
-    cd $pkgname/build
+    cd $_pkgname/build
 
     DESTDIR="$pkgdir" ninja install
 
