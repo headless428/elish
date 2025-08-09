@@ -2,7 +2,7 @@ _mode=cross
 _nodeps=true
 pkgname=mkinitcpio-kupfer-hooks
 pkgdesc="Kupfer-specific hooks to aide in device booting"
-pkgver=0.2
+pkgver=0.3
 pkgrel=1
 _arches=specific
 arch=(any)
@@ -35,7 +35,7 @@ sha256sums=(
     ba69a3df3dc55158bcdbc553042939f81793ead3086452ab7d93b37f0ce8becf
     7d8c5477627a04e0706539f83adf710b7e00f859b84a27a6ae05ff85ed17f1e6
     aa39559c187dd3aac392481b5a6d57c34ca08196d00ac32e1f5f9013a93681a1
-    d7f7341fbf59f7fa02b6019400210899bb874f76b82d448996d48386b5a675db
+    ec5233df105385f396d70a30ec181e5ef79a0f3d2d50ddeb7a68be37bb0605f2
     ebf30b0fd54fd0b558514b20792140f556bbb489c46d6b5b38ad801f3228ee5b
 )
 
