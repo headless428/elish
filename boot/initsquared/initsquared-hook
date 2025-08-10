@@ -21,7 +21,7 @@ run_hook() {
 		! scan_partitions "$part" "LABEL=kupfer_boot" || break
 	done
 
-	echo "Result in initsquared partition scan is: $RESULT"
+	klog "Result in initsquared partition scan is: $RESULT"
 
 	if [ -z "$RESULT" ]; then
 		panic "No partition labeled kupfer_boot found. Erroring out..."
@@ -29,14 +29,14 @@ run_hook() {
 
 	busybox mkdir -p /mnt
 
-	echo "Mounting $RESULT"
+	klog "Mounting $RESULT"
 
 	busybox mount "$RESULT" /mnt
 
 	export REALINITRAMFS="/mnt/initramfs-linux.img"
 	[ -f "$REALINITRAMFS" ] || panic "UNABLE TO FIND INITRAMFS $REALINITRAMFS"
 
-	echo "Extracting $REALINITRAMFS"
+	klog "Extracting $REALINITRAMFS"
 
 	# Extract new initramfs (code from the Mobian project)
 	#if command -v zstd > /dev/null && zstd --test "$REALINITRAMFS"; then
@@ -53,7 +53,7 @@ run_hook() {
 
 	# Clean up
 
-	echo "Cleaning up..."
+	klog "Cleaning up..."
 
 	busybox umount /mnt
 	if [ -n "$LOOPDEV" ]; then
@@ -67,7 +67,7 @@ run_hook() {
 
 
 	# exec new init binary to keep same PID
-	echo "Executing new /init"
+	klog "Executing new /init"
 	exec /init
 }
 
