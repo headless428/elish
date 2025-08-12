@@ -5,7 +5,7 @@
 
 source /usr/lib/initcpio/hooks/kupfer-functions.sh
 
-run_hook() {
+initsquared_hook() {
 	set -e # Abort on error
 	unset LOOPDEV
 
@@ -13,7 +13,7 @@ run_hook() {
 	deviceinfo_partitions_microsd="$deviceinfo_partitions_microsd"
 	deviceinfo_partitions_data="$deviceinfo_partitions_data"
 
-	for part in "$deviceinfo_partitions_microsd" "$deviceinfo_partitions_data" /dev/sd?[0-9]* /dev/mmcblk[0-9]p* /dev/nvme[0-9]n[0-9]p* /dev/vd?[0-9]* /dev/hd?[0-9]* ; do
+	for part in "$deviceinfo_partitions_microsd" "$deviceinfo_partitions_data" /dev/sd?[0-9]* /dev/mmcblk[0-9]p* /dev/nvme[0-9]n[0-9]p* /dev/vd?[0-9]* /dev/hd?[0-9]*; do
 		if [ ! -n "$part" ]; then
 			continue
 		fi
@@ -36,22 +36,13 @@ run_hook() {
 	export REALINITRAMFS="/mnt/initramfs-linux.img"
 	[ -f "$REALINITRAMFS" ] || panic "UNABLE TO FIND INITRAMFS $REALINITRAMFS"
 
+	mkdir -p /real_init
+
 	klog "Extracting $REALINITRAMFS"
 
-	# Extract new initramfs (code from the Mobian project)
-	#if command -v zstd > /dev/null && zstd --test "$REALINITRAMFS"; then
-	#	zstd -d -c -f "$REALINITRAMFS" | busybox cpio -u -i
-	if busybox gzip -t "$REALINITRAMFS"; then
-		busybox gzip -d -c -f "$REALINITRAMFS" | busybox cpio -u -i
-	elif busybox xz -t "$REALINITRAMFS"; then
-		busybox xz -d -c -f "$REALINITRAMFS" | busybox cpio -u -i
-	elif busybox unlzma -t "$REALINITRAMFS"; then
-		busybox unlzma -c -f "$REALINITRAMFS" | busybox cpio -u -i
-	else
-		panic "unable to decompress initramfs"
-	fi
+	PATH="$PATH:/usr/lib/initcpio" extract_initcpio -m "$REALINITRAMFS" /real_init || panic "Failed to extract real initramfs"
 
-	# Clean up
+	klog "Extracted $REALINITRAMFS"
 
 	klog "Cleaning up..."
 
@@ -60,14 +51,34 @@ run_hook() {
 		busybox losetup -d "$LOOPDEV"
 	fi
 
-	busybox umount /dev/pts || true
-	busybox umount /dev || true
-	busybox umount /sys || true
-	[ -d /dev/pts ] && busybox rmdir /dev/pts
+	# replace_root_files executes roughly the following in one go (pun intended)
+	# we need to do this in a compiled binary,
+	# because our shell utils will stop working during this operation
+	#
+	# mkdir /tmp/root_switch
+	# for i in /*; do
+	#     if [[ "$i" != "/tmp" ]] || mountpoint "$i"; then
+	#         continue
+	#     fi
+	#     mv -v "$i" /tmp/root_switch/
+	# done
+	# for i in /real_init/*; do
+	#     [[ -e /"$(basename "$i")" ]] || mv "$i" /"$i"
+	# done
 
+	klog "replacing initramfs files with proper initramfs files"
+	/usr/lib/initcpio/replace_root_files / /real_init /tmp/root_switch
 
-	# exec new init binary to keep same PID
+	#busybox umount -l /dev/pts
+	#busybox umount -l /dev
+	#busybox umount -l /sys
+	#[ -d /dev/pts ] && busybox rmdir /dev/pts
+
 	klog "Executing new /init"
+	# exec new init binary to keep same PID
 	exec /init
 }
 
+run_hook() {
+	initsquared_hook 2>/dev/tty0 >/dev/tty0
+}

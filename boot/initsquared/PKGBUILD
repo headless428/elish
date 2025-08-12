@@ -1,18 +1,30 @@
-_mode=cross
+_mode=host
 _nodeps=true
+_crossdirect=false
 pkgname=initsquared
-pkgver=0.1
-pkgrel=2
-_arches=specific
-arch=(any)
+pkgver=0.2
+pkgrel=1
+_arches=all
+arch=(
+    aarch64
+    armv7h
+    x86_64
+)
 license=(GPL-3.0-or-later)
 depends=(
     "mkinitcpio-kupfer-hooks>=0.3"
+)
+makedepends=(
+    go
+    upx
 )
 
 pkgdesc="Init shim hook to bootstrap a secondary initramfs"
 
 source=(
+    extract_initcpio.sh
+    find_cpio_offset.go
+    replace_root_files.go
     initsquared-hook
     initsquared-install
     initsquared.preset
@@ -20,14 +32,27 @@ source=(
     50-initsquared.hook
 )
 sha256sums=(
-    c1dd9d6a88af175b8c45137d0a323f06a537c5c11be4295d4836d6a568889d59
+    a109320f745ace3d01d2ebfb931333b7777ee53b5f6a79c2d3145af9b761211f
+    a8a08d70d5b84093bd9dfaf07fbc489cd05834eeb9a00e2defa14119e2f7569f
+    721fdf60ff1e41162c992128b1ddf0ee9975b06bfcd5abf9cd891d9f04eb37e7
+    29a21b65171b966915cc5d9a1571a0d6bfe96da36e23da71cf22b3d3d7df2906
     d5f43bf430b1dc7f27f31c1c6c019534d1d8455ccd351494fb1d390d9362cd41
     f827b705d358d9300934bd551e64ee1f6073ea54da9252001800bb9873abdc98
-    b87e8e9bc86a4886c247a9f68c6ea6cc23590f1ce4257e61027b5ed700db61f2
+    e1245025bfd7d97b2c6de8497874e8fd9a820929add2eec775314eb2735d6888
     ce9b4d3ab9367c2378a13857b923cca0ba73f57f14cf6d783b0a48842b9c36f5
 )
 
+build() {
+    for _goprog in find_cpio_offset replace_root_files ; do
+        go build -ldflags "-s -w" -o "$_goprog".uncompressed "$_goprog".go
+        upx --force-overwrite -o "$_goprog" "$_goprog".uncompressed
+    done
+}
+
 package() {
+    install -Dm755 "$srcdir"/extract_initcpio.sh "$pkgdir"/usr/lib/initcpio/extract_initcpio
+    install -Dm755 "$srcdir"/find_cpio_offset "$pkgdir"/usr/lib/initcpio/find_cpio_offset
+    install -Dm755 "$srcdir"/replace_root_files "$pkgdir"/usr/lib/initcpio/replace_root_files
     install -Dm644 "$srcdir"/initsquared-hook "$pkgdir"/usr/lib/initcpio/hooks/initsquared
     install -Dm644 "$srcdir"/initsquared-install "$pkgdir"/usr/lib/initcpio/install/initsquared
     install -Dm644 "$srcdir"/initsquared.preset "$pkgdir"/etc/mkinitcpio.d/initsquared.preset
