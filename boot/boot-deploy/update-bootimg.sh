@@ -25,7 +25,13 @@ else
   initramfs_file="$1"
 fi
 
-echo "Generating and flashing new aboot.img with initramfs $initramfs_file"
+echo "Creating workdir for boot-deploy"
+mkdir -p /tmp/boot-deploy
+cp /boot/initramfs-linux.img /tmp/boot-deploy/
+cp /boot/vmlinuz /tmp/boot-deploy/
+echo "Updating boot files with initramfs $initramfs_file and kernel"
+boot-deploy -i initramfs-linux.img -d /tmp/boot-deploy -o /boot -c /etc/kupfer/deviceinfo
+rm -rf /tmp/boot-deploy/
 
 # Clean up old aboot.img and boot.img (in case of error) before running boot-deploy to save on disk space in /boot
 if [ -f /boot/aboot.img ]; then
@@ -36,5 +42,7 @@ if [ -f /boot/boot.img ]; then
   rm /boot/boot.img
 fi
 
-boot-deploy -i "$initramfs_file" -k Image.gz -d /boot -o /boot -c /etc/kupfer/deviceinfo
-mv /boot/boot.img /boot/aboot.img
+# We may not have a boot.img if we are using non-android boot methods
+if [ -f /boot/boot.img ]; then
+  mv /boot/boot.img /boot/aboot.img
+fi

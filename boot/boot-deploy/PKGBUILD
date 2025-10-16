@@ -1,7 +1,7 @@
 _mode=cross
 _nodeps=true
 pkgname=boot-deploy
-pkgver=0.19.0.r0.gfd5a7c7
+pkgver=0.23.0.r0.g4cf6ff8
 pkgrel=1
 _arches=all
 arch=(
@@ -21,7 +21,7 @@ conflicts=(
     mkbootimg-git
 )
 
-_commit=fd5a7c72fdfb621d549afc5f41d0d2164b539386
+_commit=4cf6ff852557365010c1ef4ace92e3ed97076934
 source=(
     "git+https://gitlab.postmarketos.org/postmarketOS/boot-deploy.git#commit=$_commit"
     boot-deploy.conf
@@ -31,7 +31,7 @@ source=(
 sha256sums=(
     SKIP
     440330927f78ce0ad1ea387331e8b98b8c26c9ea1ddb53abeb5272900d99498b
-    d9e275edbe8fc1bf4f6e3f79ab0befdf44516c9ee13cd61bff9d8a5c4e1b6521
+    4ea4da7498d7bac52a4ed3b6c0ef514f328023dfeeac4561f6334fde638a1b09
     01419bd235d098402fa78bf8127d229d2f8e4fb6f09ce9bc76b5df9e35e52479
 )
 
