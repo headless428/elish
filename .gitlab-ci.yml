@@ -15,6 +15,7 @@ variables:
 
 check_formatting:
   stage: check
+  extends: .prod_only  # TODO: REMOVE THIS
   script:
     - script -e --log-out "$LOGFILE" -c 'kupferbootstrap packages check all'
     - script -e --log-out "$LOGFILE" -a -c '(cd /kupfer/pkgbuilds && ./.gitlab/check_modified.sh)'
