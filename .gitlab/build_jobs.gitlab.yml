@@ -1,6 +1,7 @@
 include:
   - "/.gitlab/ci_base.gitlab.yml"
 
+
 .commit:
   script: &commit_script
     - cd /kupfer/packages
@@ -13,7 +14,7 @@ include:
         git add [a-z]*/*/*.{db,files}{,.tar.*}
       fi
     - git status
-    - rm -f "$SRCINFO_CACHE_ARCHIVE" && (cd /kupfer/pkgbuilds && tar -czf "$SRCINFO_CACHE_ARCHIVE" */*/{.srcinfo_initialised.json,.SRCINFO,.srcinfo_meta.json} && cp "$SRCINFO_CACHE_ARCHIVE" /kupfer/packages/)
+    - !reference [.generate_srcinfo_cache, script]
     - arches=($("$KBS_PYTHON_INTERPRETER" "$KBS_CI_HELPER" arches)
     -
       (if ! (git commit -m "$("$CI_PROJECT_DIR"/.gitlab/generate-commit-message.sh "${arches[@]})" && git add "$SRCINFO_CACHE_ARCHIVE" && git commit --amend --no-edit >/dev/null && git show --name-only | tee .commit); then
@@ -36,24 +37,15 @@ include:
         exit 1 ;
       fi)
 
+
 .build:
   extends: .build_common_from_srcinfo_archive
   script: &build_script
     - cd /kupfer/pkgbuilds
     - script -e --log-out "$LOGFILE" -c "kupferbootstrap -v packages clean src pkg -f &&  kupferbootstrap -v packages build --arch '$BUILDARCH' all"
     - 'cd /kupfer/pkgbuilds && ./.gitlab/check_modified.sh'
-    - *commit_script
-  after_script:
-    - "echo 'after_script: copying files!'"
-    - cd /kupfer/packages
-    - '[[ ! -e .commit ]] || git reset HEAD^'
-    - >
-      for p in \
-            $(git ls-files --others --exclude-standard | grep -F -e'.pkg.tar') \
-            $(if (echo "$CI_COMMIT_MESSAGE" | grep -q '\[KUPFER_CI_FORCE_COMMIT_REPOS\]') ; then echo [a-z]*/*/*.{db,files}.tar.* ; fi) \
-      ; do
-        echo "copying $p" ; install -Dm644 "$p" "$CI_PROJECT_DIR/packages/$p" || true; 
-      done
+    - !reference [.commit, script]
+
   cache:
     - key: build-$CI_COMMIT_REF_SLUG
       paths:
@@ -78,12 +70,11 @@ include:
             echo "./packages/$_arch doesn't exist, skipping"
             continue
           fi
-          pkgfiles=($(cd packages && find "$_arch" -type f -name '*.pkg.tar.*'))
+          pkgfiles=($(find packages/"$_arch" -type f -name '*.pkg.tar.*'))
           for pkg in "${pkgfiles[@]}"; do
-            _dir="$(dirname "$pkg")"
-            _target_dir="/kupfer/packages/${_dir}"
+            _target_dir="/kupfer/pacman/${_arch}"
             mkdir -p "${_target_dir}/"
-            mv -v 'packages/${pkg}' "/kupfer/packages/${pkg}"
+            mv -v "${pkg}" "${_target_dir}"
           done
         done
     # now let KBS move the pkgs to pacman cache (so we get a clean prebuilts.git)
@@ -100,7 +91,9 @@ include:
       - "$LOGFILE"
       - "packages/*/*/*.*"
       - "$SRCINFO_CACHE_ARCHIVE"
-  
+    expire_in: 30 days
+    when: always
+
 .build_foreign:
   stage: build_foreign
   extends: .build_from_job_artifacts
@@ -117,6 +110,8 @@ include:
       - "$LOGFILE"
       - "packages/$BUILDARCH/*/*.*"
       - "$SRCINFO_CACHE_ARCHIVE"
+    expire_in: 30 days
+    when: always
   
 .test_deploy_packages:
   stage: collect_builds

@@ -49,16 +49,21 @@ generate_build_jobs:
         if [[ "$_arch" != "$native_arch" ]]; then
           extra_args+=("--exclude-any-pkgs")
         fi
-        kupferbootstrap packages plan --arch "$_arch" -o "${KBS_BUILDPLAN_DIR}/buildplan_${_arch}.json"
+        KBS_BUILDPLAN_DIR="$KBS_BUILDPLAN_DIR" _arch="$_arch" script -e --log-out "$LOGFILE" -c 'kupferbootstrap packages plan --arch "$_arch" -o "${KBS_BUILDPLAN_DIR}/buildplan_${_arch}.json"'
       done
     # generate ci yaml from build_plans
     - '"$KBS_PYTHON_INTERPRETER" "$KBS_CI_HELPER" gen_ci_build_jobs -o "$KBS_BUILDPLAN_DIR/$KBS_CI_BUILD_JOBS_FILE" "$KBS_BUILDPLAN_DIR"/buildplan_*.json'
+    - !reference [.generate_srcinfo_cache, script]
     - './.gitlab/check_modified.sh'
   artifacts:
     name: "build_plans"
     paths:
+      - "$LOGFILE"
+      - "packages/*/*/*.*"
+      - "$SRCINFO_CACHE_ARCHIVE"
       - '$KBS_BUILDPLAN_DIR/$KBS_CI_BUILD_JOBS_FILE'
       - '$KBS_BUILDPLAN_DIR/*.json'
+    when: always
 
 trigger_build_jobs:
   extends:

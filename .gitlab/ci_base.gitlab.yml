@@ -71,6 +71,27 @@ default:
     changes:
       - '[a-z]*/*/*'
 
+.generate_srcinfo_cache:
+  script:
+    - echo "compressing srcinfo cache to /kupfer/pkgbuilds/$SRCINFO_CACHE_ARCHIVE and copying to /kupfer/packages/"
+    - rm -f "/kupfer/packages/$SRCINFO_CACHE_ARCHIVE" && (cd /kupfer/pkgbuilds && tar -czf "$SRCINFO_CACHE_ARCHIVE" */*/{.srcinfo_initialised.json,.SRCINFO,.srcinfo_meta.json} && cp "$SRCINFO_CACHE_ARCHIVE" /kupfer/packages/)
+
+
+
+
+.dump_packages_after:
+  after_script:
+    - "echo 'after_script: copying files!'"
+    - cd /kupfer/packages
+    - '[[ ! -e .commit ]] || git reset HEAD^'
+    - >
+      for p in \
+            $(git ls-files --others --exclude-standard | grep -F -e'.pkg.tar') \
+            $(if (echo "$CI_COMMIT_MESSAGE" | grep -q '\[KUPFER_CI_FORCE_COMMIT_REPOS\]') ; then echo [a-z]*/*/*.{db,files}.tar.* ; fi) \
+      ; do
+        echo "copying $p" ; install -Dm644 "$p" "$CI_PROJECT_DIR/packages/$p" || true; 
+      done
+
 .extract_srcinfo_cache:
   before_script:
     - cd /kupfer/pkgbuilds
@@ -82,6 +103,8 @@ default:
 
 
 .build_common:
+  extends:
+    - .dump_packages_after
   before_script:
     - !reference [default, before_script]
     - git config --global user.email "$PACKAGER_EMAIL"
