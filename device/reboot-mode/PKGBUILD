@@ -7,7 +7,6 @@ _arches=all
 arch=(
     aarch64
     armv7h
-    x86_64
 )
 license=(GPL3)
 url=https://gitlab.com/postmarketOS/reboot-mode
