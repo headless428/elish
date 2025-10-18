@@ -9,3 +9,4 @@ prebuilts*
 .SRCINFO
 
 repos.local.yml
+.gitlab/build_plans/*
