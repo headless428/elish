@@ -1,0 +1,111 @@
+stages:
+  - check
+  - build_plan
+  - build_trigger
+  - build_native
+  - build_foreign
+  - collect_builds
+  - notify
+
+
+
+default:
+  image: registry.gitlab.com/kupfer/kupferbootstrap:dev
+  before_script: &before_script
+    - |
+      branch="${CI_COMMIT_BRANCH:-UNDEFINED_BRANCH}" ;
+      cd /src &&
+      current_commit="$(git describe --always --abbrev=41)"
+      echo "Current KBS commit: '${current_commit}'"
+      git log --max-count=1
+      if [[ "$branch" != "$(git branch --show-current)" ]] && git remote update && dest_commit="$(git ls-remote origin 'refs/heads/*' | grep "refs/heads/${branch}\$" | cut -f1)" ; then
+        if [[ -n "$dest_commit" ]] && [[ "$current_commit" != "$dest_commit" ]] ; then
+          echo "switching local commit '${current_commit}' to remote commit '${dest_commit}'" &&
+          git checkout -f -b "$branch" "$dest_commit" && git log --max-count=1 && /app/bin/pip install -r requirements.txt;
+        else
+          echo "KBS branch up to date with remote commit '$dest_commit'" ;
+        fi
+      fi
+    - mkdir -p /kupfer/{pkgbuilds,packages,prebuilts,pacman} /root/.cache/kupfer "$(dirname "$LOGFILE")"
+    - mount --rbind /kupfer/{packages,prebuilts}
+    - mount --rbind "$CI_PROJECT_DIR" /kupfer/pkgbuilds/
+    - for dir in /pkgbuilds /prebuilts; do mkdir -p "$dir" && mount --bind /kupfer"$dir" "$dir"; done
+    - mount --rbind /kupfer /root/.cache/kupfer
+    - cd /kupfer
+    - kupferbootstrap version check --ci || true
+    - kupferbootstrap config init -N
+  artifacts: &logartifacts
+    name: logs
+    paths:
+      - "$LOGFILE"
+    expire_in: 30 days
+    when: always
+
+.prod_vars:
+  variables:
+    REPOBRANCH: "$CI_COMMIT_BRANCH"
+    PACKAGER_NAME: "Kupfer Bot"
+    PACKAGER_EMAIL: "kupfer@kupfer.cu"
+
+
+
+.build_only:
+  only: &build_only
+    refs:
+      - branches
+  except:
+    - main@kupfer/packages/pkgbuilds
+    - dev@kupfer/packages/pkgbuilds
+
+.prod_only:
+  extends: .prod_vars
+  only: &prod_only
+    <<: *build_only
+    refs:
+      - main@kupfer/packages/pkgbuilds
+      - dev@kupfer/packages/pkgbuilds
+  except: null
+
+.only_changes:
+  only:
+    changes:
+      - '[a-z]*/*/*'
+
+.extract_srcinfo_cache:
+  before_script:
+    - cd /kupfer/pkgbuilds
+    - .gitlab/clean_srcinfo_cache.sh
+    - git fetch --unshallow origin "$REPOBRANCH" || true
+    - echo -e "\e[0Ksection_start:`date +%s`:srcinfo_cache\r\e[0KExtracting .srcinfo_initialised from cache '$SRCINFO_CACHE_ARCHIVE'"
+    - (! [[ -e "/kupfer/packages/$SRCINFO_CACHE_ARCHIVE" ]] && echo "no srcinfo cache archive found") || [[ "$CI_NO_SRCINFO_CACHE" == "1" ]] || script -e --log-out "$LOGFILE" -c "kupferbootstrap packages init --non-interactive --init-caches"
+    - echo -e "\e[0Ksection_end:`date +%s`:srcinfo_cache\r\e[0K"
+
+
+.build_common:
+  before_script:
+    - !reference [default, before_script]
+    - git config --global user.email "$PACKAGER_EMAIL"
+    - git config --global user.name "$PACKAGER_NAME"
+    - export PACKAGER="${PACKAGER_NAME} <${PACKAGER_EMAIL}>"
+    - cd /kupfer
+    - git clone --depth=5 -b "$REPOBRANCH" https://gitlab.com/kupfer/packages/prebuilts.git packages
+    - cd /kupfer/packages
+    - |
+      # move prebuilts to pacman cache to start with empty pacman repo; leave db files intact for hash comparisons
+      for repo_arch in $(find -maxdepth 1 -type d -regex './[a-z]+[a-z0-9_]*' -print0 | xargs -0 -n1 basename); do
+        target_dir="/kupfer/pacman/${repo_arch}"
+        mkdir -p "$target_dir"
+        for file in "$repo_arch"/*/*.pkg.tar.*; do
+          mv -f -v "$file" "$target_dir"
+        done
+        rm -fv "$repo_arch"/*/*.{db,files}.tar.*
+      done
+    - cd /kupfer/pkgbuilds
+    - .gitlab/clean_srcinfo_cache.sh
+    - git fetch --unshallow origin "$REPOBRANCH"
+
+.build_common_from_srcinfo_archive:
+  extends: .build_common
+  before_script:
+    - !reference [.build_common, before_script]
+    - !reference [.extract_srcinfo_cache, before_script]

@@ -1,0 +1,154 @@
+include:
+  - "/.gitlab/ci_base.gitlab.yml"
+
+.commit:
+  script: &commit_script
+    - cd /kupfer/packages
+    - 'rm -rf */kupfer_local'
+    # gitlab doesn't resolve symlinks, replace them
+    - find -type l '(' -name '*.files' -o -name '*.db' ')' -exec /kupfer/pkgbuilds/.gitlab/copy_db_symlinks.sh {} +
+    - (git ls-files --others --deleted --exclude-standard | grep '\.pkg\.tar\.' | tee /dev/stderr | xargs -r dirname | xargs --verbose --no-run-if-empty -- git add) || echo "Apparently no package changes to upload."
+    - >
+      if (echo "$CI_COMMIT_MESSAGE" | grep -q '\[KUPFER_CI_FORCE_COMMIT_REPOS\]') ; then
+        git add [a-z]*/*/*.{db,files}{,.tar.*}
+      fi
+    - git status
+    - rm -f "$SRCINFO_CACHE_ARCHIVE" && (cd /kupfer/pkgbuilds && tar -czf "$SRCINFO_CACHE_ARCHIVE" */*/{.srcinfo_initialised.json,.SRCINFO,.srcinfo_meta.json} && cp "$SRCINFO_CACHE_ARCHIVE" /kupfer/packages/)
+    -
+      (if ! (git commit -m "$("$CI_PROJECT_DIR"/.gitlab/generate-commit-message.sh)" && git add "$SRCINFO_CACHE_ARCHIVE" && git commit --amend --no-edit >/dev/null && git show --name-only | tee .commit); then
+        echo 'git commit failed! checking prebuilts.git commit history' >&2 &&
+        if ! [[ -n "$CI_COMMIT_SHA" ]]; then
+          echo 'No pkgbuilds.git commit sha found!' >&2 &&
+          exit 1 ;
+        fi ;
+        last_modified="$(cd "$CI_PROJECT_DIR" && git log --format=oneline [a-z]* | head -n1 | cut -d' ' -f1)" || true ;
+        for commit in "$CI_COMMIT_SHA" "$last_modified" ; do
+          [[ -n "$commit" ]] || continue ;
+          if (git log --format=oneline | grep -q "$commit") ; then
+            echo -e "Commit found. Seems like prebuilts for $commit were already built.\nNot erroring." >&2 &&
+            (source "$CI_PROJECT_DIR/.gitlab/common.sh" && FORCE_COLOR=1 echoerr 'WARNING! No packages were built!\nIt was determined that no changes to PKGBUILDs were made, so this CI job is marked as a success.\nIf you made changes that should cause packages to be built, make sure your commits changed the pkgver or pkgrel of the PKGBUILDs.\nIf the versions differ from the binary repos and no builds occur, this is a CI- or KBS-bug!') &&
+            exit 0 ;
+          fi ;
+          echo "Commit $commit not found in log.">&2 ;
+        done ;
+        echo "Commit hashes $CI_COMMIT_SHA $last_modified not found in prebuilts.git log. Erroring out.">&2 &&
+        exit 1 ;
+      fi)
+
+.build:
+  extends: .build_common_from_srcinfo_archive
+  script: &build_script
+    - cd /kupfer/pkgbuilds
+    - script -e --log-out "$LOGFILE" -c "kupferbootstrap -v packages clean src pkg -f &&  kupferbootstrap -v packages build --arch '$BUILDARCH' all"
+    - 'cd /kupfer/pkgbuilds && ./.gitlab/check_modified.sh'
+    - *commit_script
+  after_script:
+    - "echo 'after_script: copying files!'"
+    - cd /kupfer/packages
+    - '[[ ! -e .commit ]] || git reset HEAD^'
+    - >
+      for p in \
+            $(git ls-files --others --exclude-standard | grep -F -e'.pkg.tar') \
+            $(if (echo "$CI_COMMIT_MESSAGE" | grep -q '\[KUPFER_CI_FORCE_COMMIT_REPOS\]') ; then echo [a-z]*/*/*.{db,files}.tar.* ; fi) \
+      ; do
+        echo "copying $p" ; install -Dm644 "$p" "$CI_PROJECT_DIR/packages/$p" || true; 
+      done
+  cache:
+    - key: build-$CI_COMMIT_REF_SLUG
+      paths:
+        - "[a-z]*/*/.srcinfo_initialised.json"
+        - "[a-z]*/*/.srcinfo_meta.json"
+        - "[a-z]*/*/.SRCINFO"
+
+.build_from_job_artifacts:
+  extends: .build
+  before_script:
+    - !reference [.build_common, before_script]
+    - cd "$CI_PROJECT_DIR"
+    - echo 'overwriting srcinfo cache archive from previous job artifacts'
+    - ([[ ! -e "$SRCINFO_CACHE_ARCHIVE" ]] && echo "sourceinfo cache archive $SRCINFO_CACHE_ARCHIVE doesn't exist") || mv -v "$SRCINFO_CACHE_ARCHIVE" /kupfer/packages/
+    - arches=($("$KBS_PYTHON_INTERPRETER" "$KBS_CI_HELPER" arches))
+    - echo "moving packages from previous job artifacts into package repo"
+    # move packages
+    - |
+        ls -l ./packages || true
+        for _arch in "${arches[@]}"; do
+          if [[ ! -e "packages/$_arch" ]] ; then
+            echo "./packages/$_arch doesn't exist, skipping"
+            continue
+          fi
+          pkgfiles=($(cd packages && find "$_arch" -type f -name '*.pkg.tar.*'))
+          for pkg in "${pkgfiles[@]}"; do
+            _dir="$(dirname "$pkg")"
+            _target_dir="/kupfer/packages/${_dir}"
+            mkdir -p "${_target_dir}/"
+            mv -v 'packages/${pkg}' "/kupfer/packages/${pkg}"
+          done
+        done
+    # now let KBS move the pkgs to pacman cache (so we get a clean prebuilts.git)
+    # and let KBS extract the correct srcinfo files
+    - !reference [.extract_srcinfo_cache, before_script]
+
+
+.build_native:
+  stage: build_native
+  extends: .build
+  artifacts: &build_artifacts_all
+    name: artifacts
+    paths:
+      - "$LOGFILE"
+      - "packages/*/*/*.*"
+      - "$SRCINFO_CACHE_ARCHIVE"
+  
+.build_foreign:
+  stage: build_foreign
+  extends: .build_from_job_artifacts
+  script:
+    - >
+        [[ "$(echo "$CI_PROJECT_NAMESPACE" | cut -d/ -f1)" == "kupfer" ]] || (source $CI_PROJECT_DIR/.gitlab/common.sh && FORCE_COLOR=1 echoerr "WARNING: RUNNING CROSS-ARCH PACKAGE BUILDS ON GITLAB PUBLIC RUNNERS OFTEN MAY FAIL!\nWE RECOMMEND USING YOUR OWN RUNNER!\n(disregard this message if you already do)")
+    - cd "$CI_PROJECT_DIR"
+    - >
+      [[ -e packages ]] || echo "packages doesn't exist"
+    - *build_script
+  artifacts:  # keep only the current arch's packages here
+    name: artifacts
+    paths:
+      - "$LOGFILE"
+      - "packages/$BUILDARCH/*/*.*"
+      - "$SRCINFO_CACHE_ARCHIVE"
+  
+.test_deploy_packages:
+  stage: collect_builds
+  extends: .build_from_job_artifacts
+  before_script:
+    - !reference [.build_common, before_script]
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - eval $(ssh-agent -s)
+    - ssh-keyscan -t rsa gitlab.com >> ~/.ssh/known_hosts
+  script:
+    - "echo 'Success! Production branches would push the binaries now!'"
+    - cd /kupfer/packages
+    - git show HEAD --name-only
+    - '[[ -e .commit ]] || exit 0'
+  artifacts:
+    <<: *build_artifacts_all
+
+.deploy_packages:
+  extends:
+    - .test_deploy_packages
+    - .prod_vars
+    - .prod_only
+  tags:
+    - packages
+  before_script:
+    - !reference [.test_deploy_packages, before_script]
+    - (cd /kupfer/packages && git remote set-url origin git@gitlab.com:kupfer/packages/prebuilts.git)
+    - cd ~/.ssh
+    - echo "$SSH_KEY" > id_rsa.base64
+    - openssl enc -d -base64 -A -in id_rsa.base64 -out id_rsa
+    - chmod 600 id_rsa
+    - ssh-add id_rsa
+    - cd /kupfer/packages
+  script:
+    - (git push || git push) # try pushing twice since pushing occasionally fails
