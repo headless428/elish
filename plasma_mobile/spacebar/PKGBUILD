@@ -8,10 +8,10 @@ pkgname=spacebar
 pkgdesc="SMS and messaging application for Mobile Devices running Plasma"
 pkgver=6.4.2.r0.gc71736b
 pkgrel=1
-_arches=specific
+_arches=all
 arch=(
     x86_64
-#    armv7h
+    armv7h
     aarch64
 )
 license=(GPL-3.0-or-later)

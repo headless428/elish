@@ -8,10 +8,10 @@ pkgname=plasma-dialer
 pkgdesc="Phone Dialer for Plasma Mobile"
 pkgver=6.4.91.r0.g581a300
 pkgrel=1
-_arches=specific
+_arches=all
 arch=(
     x86_64
-#    armv7h
+    armv7h
     aarch64
 )
 license=(GPL-3.0-or-later)

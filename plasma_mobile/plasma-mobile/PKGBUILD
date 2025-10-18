@@ -4,11 +4,11 @@ pkgname=plasma-mobile
 pkgdesc="Plasma Mobile shell components."
 pkgver=6.4.2.r0.g975aac6
 pkgrel=1
-_arches=specific
+_arches=all
 arch=(
     aarch64
     x86_64
-#    armv7h
+    armv7h
 )
 license=(GPL-2.0-or-later)
 depends=(
