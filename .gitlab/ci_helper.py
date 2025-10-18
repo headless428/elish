@@ -395,8 +395,9 @@ def cmd_dump_jobs(
     jobs = []
     native_job: CiJob | None = None
     if native_plan:
-        native_job = get_native_job(native_arch=native_arch)
-        jobs.append(native_job)
+        # native_job = get_native_job(native_arch=native_arch)
+        # jobs.append(native_job)
+        pass
     for arch, plan in arch_plans.items():
         assert plan["levels"]
         jobs.append(get_foreign_job(arch, native_job=native_job))
