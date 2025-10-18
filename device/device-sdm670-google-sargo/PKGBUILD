@@ -2,7 +2,7 @@ _mode=cross
 _nodeps=true
 pkgname=device-sdm670-google-sargo
 pkgdesc="Google Pixel 3a"
-pkgver=0.1
+pkgver=0.2
 pkgrel=1
 _arches=specific
 arch=(aarch64)
@@ -13,21 +13,25 @@ depends=(
     meta-qbootctl
 )
 makedepends=(devicepkg-helpers)
-_commit=be110154ba203db01e58f87ee212657705abc129
+_commit=434e012950bd121b2b9295fcf0699ed8af287a3d
 source=(
-    "https://gitlab.com/postmarketOS/pmaports/-/raw/${_commit}/device/testing/device-google-sargo/deviceinfo"
-    "https://gitlab.com/postmarketOS/pmaports/-/raw/${_commit}/device/testing/device-google-sargo/q6voiced.conf"
-    "https://gitlab.com/postmarketOS/pmaports/-/raw/${_commit}/device/testing/device-google-sargo/90-feedbackd-drv2624.rules"
-    "https://gitlab.com/postmarketOS/pmaports/-/raw/${_commit}/device/testing/device-google-sargo/modules-initfs"
+    "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/${_commit}/device/community/device-google-sargo/deviceinfo"
+    "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/${_commit}/device/community/device-google-sargo/q6voiced.conf"
+    "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/${_commit}/device/community/device-google-sargo/90-feedbackd-drv2624.rules"
+    "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/${_commit}/device/community/device-google-sargo/modules-initfs"
+    "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/${_commit}/device/community/device-google-sargo/81-libssc-google-sargo.rules"
+    "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/${_commit}/device/community/device-google-sargo/hexagonrpcd-adsp-sensorspd.confd"
     google-sargo.conf
     machine-info
     rootston.ini
 )
 sha256sums=(
     30ff670691d5481cd250f757730084fdb42a6c890bb2ef7514fa719b8b054ed3
-    236925d80bf8ac21f1082ce076fd7bc04f8600c74690457759c83592f0d13855
+    21b8395e7729c785c0446be5d88e52873b0fa46812111b91bcd5c3af7dde24da
     581e6a37531d92c252b4cec9e7cf7b1c871681caee2b27e1a132454d1876a042
-    ae8ab7232bd4e81562b46a32e410da6f061a871e7dabda206ffea7599d1abe27
+    9c290863ac9d45c6e4e85f5300cdf51ccbd46aaddd87c4883a06302ac3fdca84
+    814e4d825af7bda1c15c9fc19df8801421c320e0025742c168ebf5bd8347873c
+    352eed4916783f7d2e92f83f001339a5c2d6b58e5c300398d5dc71ce9f8145b7
     6ee0897a2b2ac2ce9a377830b3f97a63cbd426ede6a6da4cac352562196fa825
     7729d6a89258b470cadd48cfbc704bab7791501c53f45f50737dea6b441a3171
     85bb92a2dbbca89aaa3e78fd4e73931100d12bd534559c3131d534954940a263
@@ -39,6 +43,8 @@ package() {
     install -Dm644 "$srcdir"/rootston.ini "$pkgdir"/etc/phosh/rootston.ini
     install -Dm644 "$srcdir"/q6voiced.conf "$pkgdir"/etc/conf.d/q6voiced
     install -Dm644 "$srcdir"/90-feedbackd-drv2624.rules "$pkgdir"/usr/lib/udev/rules.d/90-feedbackd-drv2624.rules
+    install -Dm644 "$srcdir"/81-libssc-google-sargo.rules -t "$pkgdir"/usr/lib/udev/rules.d/
+    install -Dm644 "$srcdir"/hexagonrpcd-adsp-sensorspd.confd "$pkgdir"/etc/conf.d/hexagonrpcd-adsp-sensorspd
     cp "$srcdir"/deviceinfo "$srcdir"/deviceinfo_
     cat >>"$srcdir"/deviceinfo_ <<EOF
 
