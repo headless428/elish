@@ -6,7 +6,7 @@ _mode=host
 pkgname=phosh
 pkgdesc="A pure Wayland shell prototype for GNOME on mobile devices"
 pkgver=0.48.0.r0.g34dbd11
-pkgrel=1
+pkgrel=2
 _arches=specific
 arch=(
     x86_64
