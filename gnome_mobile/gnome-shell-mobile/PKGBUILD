@@ -15,7 +15,7 @@ pkgver=48.r0.gcf9bd6b
 pkgrel=1
 _arches=all
 arch=(
-    x86_64
+    #x86_64  # TODO: x86 currently fails due to mobile shell 48 vs 49 desktop. reenable this on next upgrade!
     armv7h
     aarch64
 )
