@@ -14,6 +14,9 @@ default:
   before_script: &before_script
     - echo "$HTTP_PROXY"
     - |
+        # use HTTP mirrors so packages can be cached in-flight
+        sed -e 's_https\(://geo.mirror.pkgbuild.com\)_http\1_g' -i repos.yml
+    - |
       branch="${CI_COMMIT_BRANCH:-UNDEFINED_BRANCH}" ;
       cd /src &&
       current_commit="$(git describe --always --abbrev=41)"
