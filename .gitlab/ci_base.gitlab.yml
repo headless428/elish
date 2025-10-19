@@ -12,6 +12,7 @@ stages:
 default:
   image: registry.gitlab.com/kupfer/kupferbootstrap:dev
   before_script: &before_script
+    - echo "$HTTP_PROXY"
     - |
       branch="${CI_COMMIT_BRANCH:-UNDEFINED_BRANCH}" ;
       cd /src &&
@@ -26,7 +27,7 @@ default:
           echo "KBS branch up to date with remote commit '$dest_commit'" ;
         fi
       fi
-    - mkdir -p /kupfer/{pkgbuilds,packages,prebuilts,pacman} /root/.cache/kupfer "$(dirname "$LOGFILE")"
+    - mkdir -p /kupfer/{pkgbuilds,packages,prebuilts,pacman} /root/.cache/kupfer "$(dirname "$CI_PROJECT_DIR/$LOGFILE")"
     - mount --rbind /kupfer/{packages,prebuilts}
     - mount --rbind "$CI_PROJECT_DIR" /kupfer/pkgbuilds/
     - for dir in /pkgbuilds /prebuilts; do mkdir -p "$dir" && mount --bind /kupfer"$dir" "$dir"; done
@@ -77,8 +78,6 @@ default:
     - rm -f "/kupfer/packages/$SRCINFO_CACHE_ARCHIVE" && (cd /kupfer/pkgbuilds && tar -czf "$SRCINFO_CACHE_ARCHIVE" */*/{.srcinfo_initialised.json,.SRCINFO,.srcinfo_meta.json} && cp "$SRCINFO_CACHE_ARCHIVE" /kupfer/packages/)
 
 
-
-
 .dump_packages_after:
   after_script:
     - "echo 'after_script: copying files!'"
@@ -98,7 +97,7 @@ default:
     - .gitlab/clean_srcinfo_cache.sh
     - git fetch --unshallow origin "$REPOBRANCH" || true
     - echo -e "\e[0Ksection_start:`date +%s`:srcinfo_cache\r\e[0KExtracting .srcinfo_initialised from cache '$SRCINFO_CACHE_ARCHIVE'"
-    - (! [[ -e "/kupfer/packages/$SRCINFO_CACHE_ARCHIVE" ]] && echo "no srcinfo cache archive found") || [[ "$CI_NO_SRCINFO_CACHE" == "1" ]] || script -e --log-out "$LOGFILE" -c "kupferbootstrap packages init --non-interactive --init-caches"
+    - (! [[ -e "/kupfer/packages/$SRCINFO_CACHE_ARCHIVE" ]] && echo "no srcinfo cache archive found") || [[ "$CI_NO_SRCINFO_CACHE" == "1" ]] || script -e --log-out "$CI_PROJECT_DIR/$LOGFILE" -c "kupferbootstrap packages init --non-interactive --init-caches"
     - echo -e "\e[0Ksection_end:`date +%s`:srcinfo_cache\r\e[0K"
 
 
@@ -131,4 +130,35 @@ default:
   extends: .build_common
   before_script:
     - !reference [.build_common, before_script]
+    - !reference [.extract_srcinfo_cache, before_script]
+
+
+
+.build_from_job_artifacts:
+  extends: .build_common_from_srcinfo_archive
+  before_script:
+    - !reference [.build_common, before_script]
+    - cd "$CI_PROJECT_DIR"
+    - pwd
+    - echo 'overwriting srcinfo cache archive from previous job artifacts'
+    - ([[ ! -e "$SRCINFO_CACHE_ARCHIVE" ]] && echo "sourceinfo cache archive $SRCINFO_CACHE_ARCHIVE doesn't exist") || mv -v "$SRCINFO_CACHE_ARCHIVE" /kupfer/packages/
+    - arches=($("$KBS_PYTHON_INTERPRETER" "$KBS_CI_HELPER" arches))
+    - echo "moving packages from previous job artifacts into package repo"
+    # move packages
+    - |
+        ls -l ./packages || true
+        for _arch in "${arches[@]}"; do
+          if [[ ! -e "packages/$_arch" ]] ; then
+            echo "./packages/$_arch doesn't exist, skipping"
+            continue
+          fi
+          pkgfiles=($(find packages/"$_arch" -type f -name '*.pkg.tar.*'))
+          for pkg in "${pkgfiles[@]}"; do
+            _target_dir="/kupfer/pacman/${_arch}"
+            mkdir -p "${_target_dir}/"
+            mv -v "${pkg}" "${_target_dir}"
+          done
+        done
+    # now let KBS move the pkgs to pacman cache (so we get a clean prebuilts.git)
+    # and let KBS extract the correct srcinfo files
     - !reference [.extract_srcinfo_cache, before_script]

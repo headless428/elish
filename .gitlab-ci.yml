@@ -2,7 +2,7 @@ include:
   - "/.gitlab/ci_base.gitlab.yml"
 
 variables:
-  LOGFILE: "$CI_PROJECT_DIR/logs/kupferbootstrap.log"
+  LOGFILE: "logs/kupferbootstrap.log"
   FALLBACK_CACHE_KEY: build-dev
   KBS_CI_BUILD_JOBS_FILE: "build_jobs.generated.yaml"
   KBS_BUILDPLAN_DIR: "build_plans"
@@ -17,19 +17,13 @@ check_formatting:
   stage: check
   extends: .prod_only  # TODO: REMOVE THIS
   script:
-    - script -e --log-out "$LOGFILE" -c 'kupferbootstrap packages check all'
-    - script -e --log-out "$LOGFILE" -a -c '(cd /kupfer/pkgbuilds && ./.gitlab/check_modified.sh)'
+    - script -e --log-out "$CI_PROJECT_DIR/$LOGFILE" -c 'kupferbootstrap packages check all'
+    - script -e --log-out "$CI_PROJECT_DIR/$LOGFILE" -a -c '(cd /kupfer/pkgbuilds && ./.gitlab/check_modified.sh)'
 
 generate_build_jobs:
   stage: build_plan
   extends:
-    - .build_common
-  before_script:
-    - !reference [.build_common, before_script]
-    - cd /kupfer/pkgbuilds
-    - echo -e "\e[0Ksection_start:`date +%s`:srcinfo_cache\r\e[0KExtracting .srcinfo_initialised from cache '$SRCINFO_CACHE_ARCHIVE'"
-    - (! [[ -e "/kupfer/packages/$SRCINFO_CACHE_ARCHIVE" ]] && echo "no srcinfo cache archive found") || [[ "$CI_NO_SRCINFO_CACHE" == "1" ]] || script -e --log-out "$LOGFILE" -c "kupferbootstrap packages init --non-interactive --init-caches"
-    - echo -e "\e[0Ksection_end:`date +%s`:srcinfo_cache\r\e[0K"
+    - .build_from_job_artifacts
   script:
     - 'build_arches=($("$KBS_PYTHON_INTERPRETER" "$KBS_CI_HELPER" arches))'
     - native_arch="$(uname -m)"
@@ -49,7 +43,7 @@ generate_build_jobs:
         if [[ "$_arch" != "$native_arch" ]]; then
           extra_args+=("--exclude-any-pkgs")
         fi
-        KBS_BUILDPLAN_DIR="$KBS_BUILDPLAN_DIR" _arch="$_arch" script -e --log-out "$LOGFILE" -c 'kupferbootstrap packages plan --arch "$_arch" -o "${KBS_BUILDPLAN_DIR}/buildplan_${_arch}.json"'
+        KBS_BUILDPLAN_DIR="$KBS_BUILDPLAN_DIR" _arch="$_arch" script -e --log-out "$CI_PROJECT_DIR/$LOGFILE" -c 'kupferbootstrap packages plan --arch "$_arch" -o "${KBS_BUILDPLAN_DIR}/buildplan_${_arch}.json"'
       done
     # generate ci yaml from build_plans
     - '"$KBS_PYTHON_INTERPRETER" "$KBS_CI_HELPER" gen_ci_build_jobs -o "$KBS_BUILDPLAN_DIR/$KBS_CI_BUILD_JOBS_FILE" "$KBS_BUILDPLAN_DIR"/buildplan_*.json'

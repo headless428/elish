@@ -39,10 +39,10 @@ include:
 
 
 .build:
-  extends: .build_common_from_srcinfo_archive
-  script: &build_script
+  extends: .build_from_job_artifacts
+  script:
     - cd /kupfer/pkgbuilds
-    - script -e --log-out "$LOGFILE" -c "kupferbootstrap -v packages clean src pkg -f &&  kupferbootstrap -v packages build --arch '$BUILDARCH' all"
+    - script -e --log-out "$CI_PROJECT_DIR/$LOGFILE" -c "kupferbootstrap -v packages clean src pkg -f &&  kupferbootstrap -v packages build --arch '$BUILDARCH' all"
     - 'cd /kupfer/pkgbuilds && ./.gitlab/check_modified.sh'
     - !reference [.commit, script]
 
@@ -53,33 +53,6 @@ include:
         - "[a-z]*/*/.srcinfo_meta.json"
         - "[a-z]*/*/.SRCINFO"
 
-.build_from_job_artifacts:
-  extends: .build
-  before_script:
-    - !reference [.build_common, before_script]
-    - cd "$CI_PROJECT_DIR"
-    - echo 'overwriting srcinfo cache archive from previous job artifacts'
-    - ([[ ! -e "$SRCINFO_CACHE_ARCHIVE" ]] && echo "sourceinfo cache archive $SRCINFO_CACHE_ARCHIVE doesn't exist") || mv -v "$SRCINFO_CACHE_ARCHIVE" /kupfer/packages/
-    - arches=($("$KBS_PYTHON_INTERPRETER" "$KBS_CI_HELPER" arches))
-    - echo "moving packages from previous job artifacts into package repo"
-    # move packages
-    - |
-        ls -l ./packages || true
-        for _arch in "${arches[@]}"; do
-          if [[ ! -e "packages/$_arch" ]] ; then
-            echo "./packages/$_arch doesn't exist, skipping"
-            continue
-          fi
-          pkgfiles=($(find packages/"$_arch" -type f -name '*.pkg.tar.*'))
-          for pkg in "${pkgfiles[@]}"; do
-            _target_dir="/kupfer/pacman/${_arch}"
-            mkdir -p "${_target_dir}/"
-            mv -v "${pkg}" "${_target_dir}"
-          done
-        done
-    # now let KBS move the pkgs to pacman cache (so we get a clean prebuilts.git)
-    # and let KBS extract the correct srcinfo files
-    - !reference [.extract_srcinfo_cache, before_script]
 
 
 .build_native:
@@ -96,14 +69,14 @@ include:
 
 .build_foreign:
   stage: build_foreign
-  extends: .build_from_job_artifacts
+  extends: .build
   script:
     - >
         [[ "$(echo "$CI_PROJECT_NAMESPACE" | cut -d/ -f1)" == "kupfer" ]] || (source $CI_PROJECT_DIR/.gitlab/common.sh && FORCE_COLOR=1 echoerr "WARNING: RUNNING CROSS-ARCH PACKAGE BUILDS ON GITLAB PUBLIC RUNNERS OFTEN MAY FAIL!\nWE RECOMMEND USING YOUR OWN RUNNER!\n(disregard this message if you already do)")
     - cd "$CI_PROJECT_DIR"
     - >
       [[ -e packages ]] || echo "packages doesn't exist"
-    - *build_script
+    - !reference [.build, script]
   artifacts:  # keep only the current arch's packages here
     name: artifacts
     paths:
