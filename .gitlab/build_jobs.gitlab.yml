@@ -10,32 +10,41 @@ include:
     - find -type l '(' -name '*.files' -o -name '*.db' ')' -exec /kupfer/pkgbuilds/.gitlab/copy_db_symlinks.sh {} +
     - (git ls-files --others --deleted --exclude-standard | grep '\.pkg\.tar\.' | tee /dev/stderr | xargs -r dirname | xargs --verbose --no-run-if-empty -- git add) || echo "Apparently no package changes to upload."
     - >
-      if (echo "$CI_COMMIT_MESSAGE" | grep -q '\[KUPFER_CI_FORCE_COMMIT_REPOS\]') ; then
-        git add [a-z]*/*/*.{db,files}{,.tar.*}
+      if (echo "$CI_COMMIT_MESSAGE" | grep -q -F '[KUPFER_CI_FORCE_COMMIT_REPOS]') ; then
+        git add [a-z]*/*/*.{db,files}{,.tar.*} ;
       fi
     - git status
     - !reference [.generate_srcinfo_cache, script]
-    - arches=($("$KBS_PYTHON_INTERPRETER" "$KBS_CI_HELPER" arches)
-    -
-      (if ! (git commit -m "$("$CI_PROJECT_DIR"/.gitlab/generate-commit-message.sh "${arches[@]})" && git add "$SRCINFO_CACHE_ARCHIVE" && git commit --amend --no-edit >/dev/null && git show --name-only | tee .commit); then
-        echo 'git commit failed! checking prebuilts.git commit history' >&2 &&
+    - arches=($(cd "$CI_PROJECT_DIR" && "$KBS_PYTHON_INTERPRETER" "$KBS_CI_HELPER" arches))
+    - |
+      echo "committing changes to binary package repos"
+      _commit_packages() {
+        git commit -m "$("$CI_PROJECT_DIR"/.gitlab/generate-commit-message.sh "${arches[@]}")"
+        git add "$SRCINFO_CACHE_ARCHIVE"
+        git commit --amend --no-edit >/dev/null
+        git show --name-only | tee .commit
+      }
+      # try the commit now
+      if ! _commit_packages; then
+        echo 'git commit failed! checking prebuilts.git commit history' >&2
         if ! [[ -n "$CI_COMMIT_SHA" ]]; then
-          echo 'No pkgbuilds.git commit sha found!' >&2 &&
-          exit 1 ;
-        fi ;
-        last_modified="$(cd "$CI_PROJECT_DIR" && git log --format=oneline [a-z]* | head -n1 | cut -d' ' -f1)" || true ;
+          echo 'No pkgbuilds.git commit sha found!' >&2
+          false
+        fi
+        last_modified="$(cd "$CI_PROJECT_DIR" && git log --format=oneline [a-z]* | head -n1 | cut -d' ' -f1)" || true
         for commit in "$CI_COMMIT_SHA" "$last_modified" ; do
-          [[ -n "$commit" ]] || continue ;
+          [[ -n "$commit" ]] || continue
           if (git log --format=oneline | grep -q "$commit") ; then
-            echo -e "Commit found. Seems like prebuilts for $commit were already built.\nNot erroring." >&2 &&
-            (source "$CI_PROJECT_DIR/.gitlab/common.sh" && FORCE_COLOR=1 echoerr 'WARNING! No packages were built!\nIt was determined that no changes to PKGBUILDs were made, so this CI job is marked as a success.\nIf you made changes that should cause packages to be built, make sure your commits changed the pkgver or pkgrel of the PKGBUILDs.\nIf the versions differ from the binary repos and no builds occur, this is a CI- or KBS-bug!') &&
-            exit 0 ;
-          fi ;
-          echo "Commit $commit not found in log.">&2 ;
-        done ;
-        echo "Commit hashes $CI_COMMIT_SHA $last_modified not found in prebuilts.git log. Erroring out.">&2 &&
-        exit 1 ;
-      fi)
+            echo -e "Commit found. Seems like prebuilts for $commit were already built.\nNot erroring." >&2
+            (
+              source "$CI_PROJECT_DIR/.gitlab/common.sh"
+              FORCE_COLOR=1 echoerr 'WARNING! No packages were built!\nIt was determined that no changes to PKGBUILDs were made, so this CI job is marked as a success.\nIf you made changes that should cause packages to be built, make sure your commits changed the pkgver or pkgrel of the PKGBUILDs.\nIf the versions differ from the binary repos and no builds occur, this is a CI- or KBS-bug!'
+            )
+          fi
+          echo "Commit $commit not found in log.">&2
+        done
+        echo "Commit hashes $CI_COMMIT_SHA $last_modified not found in prebuilts.git log. Erroring out.">&2 && false
+      fi
 
 
 .build:
@@ -43,6 +52,9 @@ include:
   script:
     - cd /kupfer/pkgbuilds
     - script -e --log-out "$CI_PROJECT_DIR/$LOGFILE" -c "kupferbootstrap -v packages clean src pkg -f &&  kupferbootstrap -v packages build --arch '$BUILDARCH' all"
+    - |
+        exec >  >(tee -ia shell.log)
+        exec 2> >(tee -ia shell.log >&2)
     - 'cd /kupfer/pkgbuilds && ./.gitlab/check_modified.sh'
     - !reference [.commit, script]
 
@@ -62,6 +74,7 @@ include:
     name: artifacts
     paths:
       - "$LOGFILE"
+      - "shell.log"
       - "packages/*/*/*.*"
       - "$SRCINFO_CACHE_ARCHIVE"
     expire_in: 30 days
@@ -81,6 +94,7 @@ include:
     name: artifacts
     paths:
       - "$LOGFILE"
+      - "shell.log"
       - "packages/$BUILDARCH/*/*.*"
       - "$SRCINFO_CACHE_ARCHIVE"
     expire_in: 30 days
