@@ -18,6 +18,7 @@ Features:
 The driver bypasses the built-in DSP to provide a simple,
 mainline-compatible implementation focused on core audio
 amplification functionality.
+
 ---
  .../bindings/sound/nxp,tfa9894.yaml           |  52 +++
  sound/soc/codecs/Kconfig                      |  10 +
