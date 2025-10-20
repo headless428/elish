@@ -18,6 +18,7 @@ BUILD_JOBS_EXTEND_BASE = ".build"
 COLLECTION_JOB_NAME = "deploy_packages"
 
 BUILD_ARCH_VARIABLE = "BUILDARCH"
+PARENT_PIPELINE_ID_VARIABLE = "BUILD_PARENT_PIPELINE_ID"
 
 STAGE_BUILD_NATIVE = "build_native"
 STAGE_BUILD_FOREIGN = "build_foreign"
@@ -29,6 +30,7 @@ CI_JOB_KEYS: list[str] = [
     # "stage",  # stage is actually inherited
     "extends",
     "dependencies",
+    "needs",
     "script",
     "before_script",
     "parallel",
@@ -37,6 +39,11 @@ CI_JOB_KEYS: list[str] = [
 ]
 
 ARCHES: list[str] = []
+
+GENERATION_JOB_DEPENDENCY = {
+    "pipeline": f"${PARENT_PIPELINE_ID_VARIABLE}",
+    "job": PLAN_JOB_NAME,
+}
 
 
 def dump_yaml(o: Any, indent: int = 2) -> str:
@@ -150,6 +157,7 @@ class CiJob(TypedDict):
     arch: str
     dependencies: list[str] | None
     variables: dict[str, str] | None
+    needs: list[str] | list[dict[str, str]] | None
 
 
 def get_arch_plan(
@@ -203,23 +211,30 @@ def get_job(
     arch: str,
     stage: str,
     dependencies: list[str] | None = None,
+    needs: list[str | dict[str, str]] | None = None,
     extends: str | None = None,
-    variables: dict[str, str] = None,
+    variables: dict[str, str] | None = None,
 ) -> CiJob:
     return CiJob(
         name=f"build_{arch}",
         extends=extends,
         arch=arch,
         stage=stage,
+        needs=needs,
         dependencies=dependencies,
         variables=variables,
     )
 
 
-def get_native_job(native_arch: str) -> CiJob:
+def get_native_job(
+    native_arch: str,
+    dependencies: list[str] | None = None,
+    needs: list[str | dict[str, str]] = [GENERATION_JOB_DEPENDENCY],
+) -> CiJob:
     return get_job(
         arch=native_arch,
-        dependencies=None,
+        dependencies=dependencies,
+        needs=needs,
         stage=STAGE_BUILD_NATIVE,
         extends=f"{BUILD_JOBS_EXTEND_BASE}_native",
         variables={BUILD_ARCH_VARIABLE: native_arch},
@@ -230,7 +245,8 @@ def get_foreign_job(arch: str, native_job: CiJob | None) -> CiJob:
     return get_job(
         arch=arch,
         stage=STAGE_BUILD_FOREIGN,
-        dependencies=[native_job["name"]]  if native_job else None,
+        dependencies=[native_job["name"]] if native_job else None,
+        needs=[native_job["name"] if native_job else GENERATION_JOB_DEPENDENCY],
         extends=f"{BUILD_JOBS_EXTEND_BASE}_foreign",
         variables={BUILD_ARCH_VARIABLE: arch},
     )
@@ -244,26 +260,6 @@ def render_build_job(job: CiJob, indent: int = 2, allow_none: bool = False) -> s
         if k in CI_JOB_KEYS and (v is not None or allow_none)
     }
     return yaml.safe_dump({job_name: job_data}, indent=indent, sort_keys=False)
-
-
-def _render_manual(job: CiJob, indent: int = 2) -> str:
-    def encode_str(s: str) -> str:
-        return json.dumps(s) if not s.isalnum() else s
-
-    ind = " " * indent
-    job_name = job["name"]
-    stage = job["stage"]
-    s = f"{encode_str(job_name)}:\n"
-    if stage:
-        s += f"{ind}stage: {encode_str(stage)}\n"
-    if extends := job["extends"]:
-        s += f"{ind}extends: {extends}\n"
-    if depends := job["dependencies"]:
-        s += f"{ind}dependencies:\n"
-        for dep in depends:
-            s += f"{ind * 2}- {encode_str(dep)}"
-        s += "\n"
-    return s
 
 
 NATIVE_ARCH = get_native_arch()
@@ -405,13 +401,16 @@ def cmd_dump_jobs(
     if jobs:
         collection_jobs = []
         for prefix in ("", "test_"):
+            deps = [j["name"] for j in jobs]
             collection_jobs.append(
                 CiJob(
                     name=f"{prefix}{COLLECTION_JOB_NAME}",
                     extends=f".{prefix}{COLLECTION_JOB_NAME}",
                     stage=STAGE_BUILD_COMBINE_RESULTS,
-                    dependencies=[j["name"] for j in jobs],
+                    dependencies=deps,
+                    needs=deps,
                     arch=native_arch,
+                    variables=None,
                 )
             )
         jobs.extend(collection_jobs)
@@ -427,6 +426,8 @@ def cmd_dump_jobs(
             extends=None,
             dependencies=None,
             stage=STAGE_BUILD_NATIVE,
+            needs=None,
+            variables=None,
         )
         job["script"] = ["echo 'nothing to do! 🎉'"]  # type: ignore[typeddict-unknown-key]
         jobs.append(job)

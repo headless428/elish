@@ -12,6 +12,7 @@ variables:
   PACKAGER_NAME: "Kupfer Test CI"
   PACKAGER_EMAIL: "kupfer@kupfer.cu"
   SRCINFO_CACHE_ARCHIVE: "srcinfos.tar.gz"
+  BUILD_PARENT_PIPELINE_ID: $CI_PIPELINE_ID
 
 check_formatting:
   stage: check
