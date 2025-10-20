@@ -73,6 +73,8 @@ include:
 
 
 .build_native:
+  variables:
+    PKG_ARTIFACT_URL: 'https://gitlab.com/kupfer/packages/pkgbuilds/-/jobs/11770250816/artifacts/download'
   stage: build_native
   extends: .build
   artifacts: &build_artifacts_all
@@ -84,10 +86,28 @@ include:
       - "$SRCINFO_CACHE_ARCHIVE"
     expire_in: 30 days
     when: always
+  script:
+    - cd "$CI_PROJECT_DIR"
+    - >
+      [[ -e packages ]] || echo "packages doesn't exist"
+    - !reference [.build, script]
 
 .build_foreign:
   stage: build_foreign
   extends: .build
+  before_script:
+    - |
+        # TODO: remove this; temporarily unpack existing artifacts to speed up CI development
+        if [[ "$BUILDARCH" == "armv7h" ]]; then
+          export PKG_ARTIFACT_URL='https://gitlab.com/kupfer/packages/pkgbuilds/-/jobs/11777946944/artifacts/download'
+        elif [[ "$BUILDARCH" == "aarch64" ]]; then
+          export PKG_ARTIFACT_URL='https://gitlab.com/kupfer/packages/pkgbuilds/-/jobs/11770250825/artifacts/download'
+        else
+          echo "ERROR: unknown build arch $BUILDARCH";
+          false
+        fi
+        echo "detected architecture binary artifacts hack URL for architecture $BUILDARCH: $PKG_ARTIFACT_URL"
+    - !reference [.build_from_job_artifacts, before_script]
   script:
     - >
         [[ "$(echo "$CI_PROJECT_NAMESPACE" | cut -d/ -f1)" == "kupfer" ]] || (source $CI_PROJECT_DIR/.gitlab/common.sh && FORCE_COLOR=1 echoerr "WARNING: RUNNING CROSS-ARCH PACKAGE BUILDS ON GITLAB PUBLIC RUNNERS OFTEN MAY FAIL!\nWE RECOMMEND USING YOUR OWN RUNNER!\n(disregard this message if you already do)")
