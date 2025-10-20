@@ -48,12 +48,15 @@ include:
         echo "Commit hashes $CI_COMMIT_SHA $last_modified not found in prebuilts.git log. Erroring out.">&2 && false
       fi
 
+.compile:
+  script:
+    - script -e --log-out "$CI_PROJECT_DIR/$LOGFILE" --append -c "kupferbootstrap -v packages clean src pkg -f &&  kupferbootstrap -v packages build --arch '$BUILDARCH' all"
 
 .build:
   extends: .build_from_job_artifacts
   script:
     - cd /kupfer/pkgbuilds
-    - script -e --log-out "$CI_PROJECT_DIR/$LOGFILE" -c "kupferbootstrap -v packages clean src pkg -f &&  kupferbootstrap -v packages build --arch '$BUILDARCH' all"
+    - !reference [.compile, script]
     - |
         exec >  >(tee -ia shell.log)
         exec 2> >(tee -ia shell.log >&2)
@@ -114,7 +117,16 @@ include:
     - cd /kupfer/packages
     - git show HEAD --name-only
   script:
-    - !reference [.build, script]
+    - 'if [[ -z "${arches[*]}" ]]; then echo "ERROR: arches unset"; false; fi'
+    - for BUILDARCH in "${arches[@]}"; do
+    - !reference [.compile, script]
+    - done
+    - cd /kupfer/pkgbuilds
+    - |
+        exec >  >(tee -ia shell.log)
+        exec 2> >(tee -ia shell.log >&2)
+    - 'cd /kupfer/pkgbuilds && ./.gitlab/check_modified.sh'
+    - !reference [.commit, script]
     - '[[ -e /kupfer/packages/.commit ]] || (echo "ERROR: Apparently no commit was made")'
   artifacts:  # keep only the current arch's packages here
     name: artifacts
@@ -129,7 +141,7 @@ include:
 .test_deploy_packages:
   extends: .deploy_base
   script:
-    - !reference [.build, script]
+    - !reference [.deploy_base, script]
     - "echo 'Success! Production branches would push the binaries now!'"
   artifacts:
     <<: *build_artifacts_all

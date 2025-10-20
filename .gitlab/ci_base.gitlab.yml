@@ -118,15 +118,22 @@ default:
     - git clone --depth=5 -b "$REPOBRANCH" https://gitlab.com/kupfer/packages/prebuilts.git packages
     - cd /kupfer/packages
     - |
-      # move prebuilts to pacman cache to start with empty pacman repo; leave db files intact for hash comparisons
-      for repo_arch in $(find -maxdepth 1 -type d -regex './[a-z]+[a-z0-9_]*' -print0 | xargs -0 -n1 basename); do
-        target_dir="/kupfer/pacman/${repo_arch}"
-        mkdir -p "$target_dir"
-        for file in "$repo_arch"/*/*.pkg.tar.*; do
-          mv -f -v "$file" "$target_dir"
+      move_prebuilts() {
+        echo -e "moving prebuilts to pacman cache to start with empty binary packages repo while leaving db files intact for hash comparisons"
+        for repo_arch in $(find -maxdepth 1 -type d -regex './[a-z]+[a-z0-9_]*' -print0 | xargs -0 -n1 basename); do
+            target_dir="/kupfer/pacman/${repo_arch}"
+            mkdir -p "$target_dir"
+            for file in "$repo_arch"/*/*.pkg.tar.*; do
+            mv -f -v "$file" "$target_dir"
+            done
+            rm -fv "$repo_arch"/*/*.{db,files}.tar.*
         done
-        rm -fv "$repo_arch"/*/*.{db,files}.tar.*
-      done
+      }
+      if (( NO_MOVE_PREBUILTS )) ; then
+        echo "not moving prebuilts to pacman cache since NO_MOVE_PREBUILTS=$NO_MOVE_PREBUILTS"
+      else
+        move_prebuilts
+      fi
     - cd /kupfer/pkgbuilds
     - .gitlab/clean_srcinfo_cache.sh
     - git fetch --unshallow origin "$REPOBRANCH"

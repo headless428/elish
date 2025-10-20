@@ -23,6 +23,8 @@ check_formatting:
 
 generate_build_jobs:
   stage: build_plan
+  variables:
+    NO_MOVE_PREBUILTS: 1
   extends:
     - .build_from_job_artifacts
   script:
