@@ -19,6 +19,7 @@ include:
     - |
       echo "committing changes to binary package repos"
       _commit_packages() {
+        rm -fv .commit
         git commit -m "$("$CI_PROJECT_DIR"/.gitlab/generate-commit-message.sh "${arches[@]}")"
         git add "$SRCINFO_CACHE_ARCHIVE"
         git commit --amend --no-edit >/dev/null
@@ -40,6 +41,7 @@ include:
               source "$CI_PROJECT_DIR/.gitlab/common.sh"
               FORCE_COLOR=1 echoerr 'WARNING! No packages were built!\nIt was determined that no changes to PKGBUILDs were made, so this CI job is marked as a success.\nIf you made changes that should cause packages to be built, make sure your commits changed the pkgver or pkgrel of the PKGBUILDs.\nIf the versions differ from the binary repos and no builds occur, this is a CI- or KBS-bug!'
             )
+            touch .commit
           fi
           echo "Commit $commit not found in log.">&2
         done
@@ -99,39 +101,54 @@ include:
       - "$SRCINFO_CACHE_ARCHIVE"
     expire_in: 30 days
     when: always
-  
-.test_deploy_packages:
+
+.deploy_base:
   stage: collect_builds
-  extends: .build_from_job_artifacts
+  extends: .build
   before_script:
-    - !reference [.build_common, before_script]
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - eval $(ssh-agent -s)
     - ssh-keyscan -t rsa gitlab.com >> ~/.ssh/known_hosts
-  script:
-    - "echo 'Success! Production branches would push the binaries now!'"
+    - !reference [.build_from_job_artifacts, before_script]
     - cd /kupfer/packages
     - git show HEAD --name-only
-    - '[[ -e .commit ]] || exit 0'
+  script:
+    - !reference [.build, script]
+    - '[[ -e /kupfer/packages/.commit ]] || (echo "ERROR: Apparently no commit was made")'
+  artifacts:  # keep only the current arch's packages here
+    name: artifacts
+    paths:
+      - "$LOGFILE"
+      - "shell.log"
+      - "$SRCINFO_CACHE_ARCHIVE"
+    expire_in: 30 days
+    when: always
+
+
+.test_deploy_packages:
+  extends: .deploy_base
+  script:
+    - !reference [.build, script]
+    - "echo 'Success! Production branches would push the binaries now!'"
   artifacts:
     <<: *build_artifacts_all
 
 .deploy_packages:
   extends:
-    - .test_deploy_packages
+    - .deploy_base
     - .prod_vars
     - .prod_only
   tags:
     - packages
-  before_script:
-    - !reference [.test_deploy_packages, before_script]
-    - (cd /kupfer/packages && git remote set-url origin git@gitlab.com:kupfer/packages/prebuilts.git)
+  script:
+    - !reference [.deploy_base, script]
+    - echo "deploy private SSH key"
     - cd ~/.ssh
     - echo "$SSH_KEY" > id_rsa.base64
     - openssl enc -d -base64 -A -in id_rsa.base64 -out id_rsa
     - chmod 600 id_rsa
     - ssh-add id_rsa
+    - git remote set-url origin git@gitlab.com:kupfer/packages/prebuilts.git
     - cd /kupfer/packages
-  script:
     - (git push || git push) # try pushing twice since pushing occasionally fails

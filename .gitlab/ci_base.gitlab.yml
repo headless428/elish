@@ -85,7 +85,7 @@ default:
   after_script:
     - "echo 'after_script: copying files!'"
     - cd /kupfer/packages
-    - '[[ ! -e .commit ]] || git reset HEAD^'
+    - '[[ ! -e .commit ]] || ([[ -z "$(cat .commit)" ]] && echo ".commit exists but is empty") || git reset HEAD^'
     - >
       for p in \
             $(git ls-files --others --exclude-standard | grep -F -e'.pkg.tar') \
