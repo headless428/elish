@@ -49,6 +49,7 @@ prepare() {
     patch -p1 -i ../0002-ASoC-codecs-Add-NXP-Goodix-TFA9894-speaker-amplifier-driver.patch
     make defconfig sdm845.config
     echo "CONFIG_SND_SOC_TFA9894=m
+CONFIG_DRM_PANEL_SAMSUNG_S6E3FC2X01=m
 CONFIG_VIDEO_IMX371=m
 CONFIG_VIDEO_IMX376=m
 CONFIG_VIDEO_IMX519=m" >> .config
