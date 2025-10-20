@@ -105,6 +105,8 @@ default:
 
 
 .build_common:
+  variables:
+    LC_ALL: "C.UTF-8"
   extends:
     - .dump_packages_after
   before_script:
