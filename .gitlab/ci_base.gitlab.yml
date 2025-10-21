@@ -15,7 +15,7 @@ default:
     - echo "$HTTP_PROXY"
     - |
         # use HTTP mirrors so packages can be cached in-flight
-        sed -e 's_https\(://geo.mirror.pkgbuild.com\)_http\1_g' -i repos.yml
+        sed -e 's_https\(://geo.mirror.pkgbuild.com\)_http\1_g' repos.yml > repos.local.yml
     - |
       branch="${CI_COMMIT_BRANCH:-UNDEFINED_BRANCH}" ;
       cd /src &&
