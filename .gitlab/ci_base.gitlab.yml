@@ -175,7 +175,6 @@ default:
     - ([[ ! -e "$SRCINFO_CACHE_ARCHIVE" ]] && echo "sourceinfo cache archive $SRCINFO_CACHE_ARCHIVE doesn't exist") || mv -v "$SRCINFO_CACHE_ARCHIVE" /kupfer/packages/
     - arches=($("$KBS_PYTHON_INTERPRETER" "$KBS_CI_HELPER" arches))
     - echo "moving packages from previous job artifacts into package repo"
-    # move packages
     - |
         ls -l ./packages || true
         for _arch in "${arches[@]}"; do
@@ -183,13 +182,24 @@ default:
             echo "./packages/$_arch doesn't exist, skipping"
             continue
           fi
-          pkgfiles=($(find packages/"$_arch" -type f -name '*.pkg.tar.*'))
+          pkgfiles=($(cd packages && find "$_arch" -type f -name '*.pkg.tar.*'))
+          echo "copying .pkg.tar files from previous job"
           for pkg in "${pkgfiles[@]}"; do
-            _target_dir="/kupfer/pacman/${_arch}"
-            mkdir -p "${_target_dir}/"
-            mv -v "${pkg}" "${_target_dir}"
+            _target="/kupfer/packages/${pkg}"
+            install -Dm644 packages/"${pkg}" "${_target}"
+          done
+          echo "updating repo DBs with artifact packages"
+          _repo_dirs=($(echo "${pkgfiles[@]}" | xargs dirname | sort -u))
+          for _repo_dir in "${_repo_dirs[@]}"; do
+            _repo="$(basename "$_repo_dir")"
+            _repo_dir_full="/kupfer/packages/$_repo_dir"
+            echo "updating repository $_repo_dir"
+            if ! (( NO_MOVE_PREBUILTS )) ; then
+                rm -fv "${_repo_dir_full}/${_repo}".{db,files}{,.tar.*}
+            fi
+            (cd "$_repo_dir_full" && repo-add "${_repo}".db.tar.xz *.pkg.tar.*)
           done
         done
-    # now let KBS move the pkgs to pacman cache (so we get a clean prebuilts.git)
+        echo "Artifact packages added successfully"
     # and let KBS extract the correct srcinfo files
     - !reference [.extract_srcinfo_cache, before_script]
