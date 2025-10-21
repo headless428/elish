@@ -46,7 +46,8 @@ generate_build_jobs:
         if [[ "$_arch" != "$native_arch" ]]; then
           extra_args+=("--exclude-any-pkgs")
         fi
-        KBS_BUILDPLAN_DIR="$KBS_BUILDPLAN_DIR" _arch="$_arch" script -e --log-out "$CI_PROJECT_DIR/$LOGFILE" -c 'kupferbootstrap packages plan --arch "$_arch" -o "${KBS_BUILDPLAN_DIR}/buildplan_${_arch}.json"'
+        # use --no-validate-srcinfos as the build jobs will revalidate it
+        KBS_BUILDPLAN_DIR="$KBS_BUILDPLAN_DIR" _arch="$_arch" script -e --log-out "$CI_PROJECT_DIR/$LOGFILE" -c 'kupferbootstrap -v packages plan --no-validate-srcinfos --arch "$_arch" -o "${KBS_BUILDPLAN_DIR}/buildplan_${_arch}.json"'
       done
     # generate ci yaml from build_plans
     - '"$KBS_PYTHON_INTERPRETER" "$KBS_CI_HELPER" gen_ci_build_jobs -o "$KBS_BUILDPLAN_DIR/$KBS_CI_BUILD_JOBS_FILE" "$KBS_BUILDPLAN_DIR"/buildplan_*.json'
