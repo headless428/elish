@@ -1,7 +1,16 @@
 #!/usr/bin/ash
 
+
+
+klog() {
+	if [[ "${KUPFER_INIT_USE_KLOG:-1}" = "1" ]]; then
+		 echo "INIT: $@" > /dev/kmsg || true
+	fi
+	echo "$@"
+}
+
 panic() {
-	echo "$@" >&2
+	klog "$@" >&2
 	exit 1
 }
 
