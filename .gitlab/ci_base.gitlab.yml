@@ -134,25 +134,6 @@ default:
       else
         move_prebuilts
       fi
-    - |
-      download_artifact() {
-        echo "downloading from $PKG_ARTIFACT_URL"
-        curl -L "$PKG_ARTIFACT_URL" > download
-        echo "extracting downloaded artifacts"
-        bsdtar -C /kupfer/ -xvf download
-        rm -v download
-        cd /kupfer/packages
-        for _repodir in $(echo */*/*.pkg.tar.* | xargs dirname | sort -u); do
-            _reponame="$(basename "$_repodir")"
-            rm -fv "${_reponame}."{db,files}{,.tar.*}
-            (cd "$_repodir" && repo-add "$_repo".db.tar.xz *.pkg.tar.*)
-        done
-      }
-      if [[ -z "$PKG_ARTIFACT_URL" ]] ; then
-        echo "skipping artifact download since PKG_ARTIFACT_URL is empty"
-      else
-        download_artifact
-      fi
     - cd /kupfer/pkgbuilds
     - .gitlab/clean_srcinfo_cache.sh
     - git fetch --unshallow origin "$REPOBRANCH"
