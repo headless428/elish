@@ -1,0 +1,44 @@
+_mode=cross
+pkgname=firmware-msm8953
+pkgver=0.1
+pkgrel=1
+_arches=specific
+arch=(aarch64)
+license=(custom:Proprietary)
+options=(!strip)
+_commit_mido=bc001cbb255a0ded2b58af07b93f712cd9322483
+_commit_rosy=b5b5f886070a2dce41a9cd9d545eba50dcdfa10a
+_commit_vince=9acb58a25d66314700eeea15c69c4571154f19cc
+_commit_kuntao=2b42971c80906b54c8f0c8d718486ec50e342813
+source=(
+    "xiaomi-mido::git+https://github.com/Kiciuk/proprietary_firmware_mido#commit=$_commit_mido"
+    "xiaomi-rosy::git+https://github.com/comradeFreeman/firmware-xiaomi-rosy#commit=$_commit_rosy"
+    "xiaomi-tissot::git+https://github.com/Kiciuk/proprietary_firmware_mido#commit=$_commit_mido"
+    "xiaomi-vince::git+https://github.com/M0Rf30/postmarketos-vendor-xiaomi-vince#commit=$_commit_vince"
+    "lenovo-kuntao::git+https://gitlab.com/raihan2000/firmware-lenovo-kuntao#commit=$_commit_kuntao"
+)
+sha256sums=(
+    SKIP
+    SKIP
+    SKIP
+    SKIP
+    SKIP
+)
+_fwdir="/usr/lib/firmware/qcom/msm8953/"
+_targets="xiaomi-mido xiaomi-rosy xiaomi-tissot xiaomi-vince lenovo-kuntao"
+
+package() {
+    cd "$srcdir"
+    for target in $_targets; do
+        local dest="$pkgdir/$_fwdir/${target//-/\/}" # replace `-` with `/` to make path, i.e. /xiaomi/mido
+
+        find "$target" -type f \( -name "a506_zap.mdt" -o -name "a506_zap.b02" \) \
+            -exec install -Dm644 "{}" -t "$dest" \;
+
+        if [[ "$target" == "xiaomi-tissot" ]]; then
+            find "$target" -type f \( -name "a530_pfp.fw" -o -name "a530_pm4.fw" \) \
+                -exec install -Dm644 "{}" -t "$dest/qcom" \;
+        fi
+    done
+}
+
