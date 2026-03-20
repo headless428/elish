@@ -35,7 +35,7 @@ source=(
     "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/${_pmos_commit}/device/community/soc-qcom-msm8953/90-feedbackd-pm8xxx-vib.rules"
     "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/${_pmos_commit}/device/community/soc-qcom-msm8953/q6voiced.conf"
     "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/${_pmos_commit}/device/community/device-qcom-msm8953/deviceinfo"
-    "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/raw/${_pmos_commit}/device/community/device-qcom-msm8953/modules-initfs"
+    modules-initfs
     msm8953-common.conf
     51-soundfix.conf
     adreno-a506-quirks.sh
@@ -47,7 +47,7 @@ sha256sums=(
     "5ad4650f48fab20e4d93dfde00687e10048a0e426a745ede313168f02e31367c"
     "21b8395e7729c785c0446be5d88e52873b0fa46812111b91bcd5c3af7dde24da"
     "78881574eeccb6058949bea58b500e7a9e6c0794ef468733e8e79a623bc99b0b"
-    "d01a029327970180b4fd4ac72609e6f01d38d4c943cfdf8c03e3c1887b10f726"
+    "bf2689c02fa2902e0787f9be257c971e6a1941ff555768a234d5905b884d6bec"
     "a7286f4ce62030d4de277e82640ea6d37344c5d030d365119ccacdc72b6dcfbe"
     "0d1675f4ff950591a5a51b21280edbd86c820783c8609833dbde86f9769014ce"
     "54d6d3d16d4110a6116f5a09810a06f2381a5e6512833d18343edb882098f7d6"

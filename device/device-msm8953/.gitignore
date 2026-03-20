@@ -2,6 +2,5 @@ alsa-ucm-conf/
 90-feedbackd-pm8xxx-vib.rules
 q6voiced.conf
 deviceinfo
-modules-initfs
 
 
