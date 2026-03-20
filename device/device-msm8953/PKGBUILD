@@ -40,7 +40,7 @@ source=(
     51-soundfix.conf
     adreno-a506-quirks.sh
     msm8953_callaudio.lst
-    machine-info
+#     machine-info
 )
 sha256sums=(
     "dcf14825fa66f86388011bf30417c67570112420b544baed68d913a18d825aed"
@@ -52,13 +52,13 @@ sha256sums=(
     "0d1675f4ff950591a5a51b21280edbd86c820783c8609833dbde86f9769014ce"
     "54d6d3d16d4110a6116f5a09810a06f2381a5e6512833d18343edb882098f7d6"
     "4891a7c232524d0385b760e1f44375a7772f8e2e6c70568dbd5415df3384a568"
-    "7729d6a89258b470cadd48cfbc704bab7791501c53f45f50737dea6b441a3171"
+#     "7729d6a89258b470cadd48cfbc704bab7791501c53f45f50737dea6b441a3171"
 )
 
 _package() {
     local target=$1
     local desc=$2
-    local part="${3:-49}"
+    #local part="${3:-49}"
     provides+=("$target")
     install -Dm644 "$srcdir"/msm8953-common.conf "$pkgdir"/etc/kupfer/mkinitcpio.conf.d/msm8953-common.conf
 
@@ -98,23 +98,23 @@ sed -e "s|^deviceinfo_name=.*|deviceinfo_name=\"$desc\"|" \
     "$srcdir/deviceinfo" > "$srcdir/deviceinfo_"
 
     cat >> "$srcdir/deviceinfo_" <<EOF
-
-deviceinfo_partitions_data="/dev/mmcblk0p$part"
-deviceinfo_partitions_microsd="/dev/mmcblk1"
 deviceinfo_chassis="handset"
 deviceinfo_lk2nd="true"
-deviceinfo_append_dtb="true"
 deviceinfo_flash_pagesize="2048"
 deviceinfo_modules_initfs="$(cat "$srcdir"/modules-initfs | tr '\n' ' ')"
 EOF
+# deviceinfo_append_dtb="true"
+# deviceinfo_partitions_data="/dev/mmcblk0p$part"
+# deviceinfo_partitions_microsd="/dev/mmcblk1"
 
     install -Dm644 "$srcdir"/deviceinfo_ "$pkgdir"/etc/kupfer/deviceinfo
-    install -Dm644 "$srcdir"/machine-info "$pkgdir"/etc/machine-info
+    #install -Dm644 "$srcdir"/machine-info "$pkgdir"/etc/machine-info
 }
 
 package_device-msm8953-xiaomi-mido() { _package "device-msm8953-xiaomi-mido" "Xiaomi Redmi Note 4"; }
 package_device-msm8953-xiaomi-rosy() { _package "device-msm8953-xiaomi-rosy" "Xiaomi Redmi 5"; }
 package_device-msm8953-xiaomi-tissot() { _package "device-msm8953-xiaomi-tissot" "Xiaomi Mi A1"; }
 package_device-msm8953-xiaomi-vince() { _package "device-msm8953-xiaomi-vince" "Xiaomi Redmi 5 Plus"; }
-package_device-msm8953-lenovo-kuntao() { _package "device-msm8953-lenovo-kuntao" "Lenovo P2" "56"; }
-package_device-msm8953-qualcomm-generic() { _package "device-msm8953-qualcomm-generic" "Qualcomm generic msm8953-based device"; }
+package_device-msm8953-lenovo-kuntao() { _package "device-msm8953-lenovo-kuntao" "Lenovo P2"; }
+package_device-msm8953-qcom-generic() { _package "device-msm8953-qcom-generic" "Qualcomm generic msm8953-based device"; }
+# TODO dtb for generic?

@@ -5,15 +5,6 @@ pkgrel=1
 _arches=specific
 arch=(aarch64)
 license=(custom:Proprietary)
-_old_packages=(
-    "firmware-xiaomi-mido"
-    "firmware-xiaomi-rosy"
-    "firmware-xiaomi-tissot"
-    "firmware-lenovo-kuntao"
-)
-provides=("${_old_packages[@]}")
-conflicts=("${_old_packages[@]}")
-replaces=("${_old_packages[@]}")
 options=(!strip)
 _commit_mido=bc001cbb255a0ded2b58af07b93f712cd9322483
 _commit_rosy=b5b5f886070a2dce41a9cd9d545eba50dcdfa10a
@@ -34,11 +25,16 @@ sha256sums=(
     "70a0c27f07abaf37823bdba4e2b0809866d0502a57737c7a5328e3bb29a2f245"
 )
 _fwdir="/usr/lib/firmware/qcom/msm8953/"
-_targets="xiaomi-mido xiaomi-rosy xiaomi-tissot xiaomi-vince lenovo-kuntao"
+_targets=(firmware-xiaomi-mido firmware-xiaomi-rosy firmware-xiaomi-tissot firmware-xiaomi-vince firmware-lenovo-kuntao)
+
+provides=("${_targets[@]}")
+conflicts=("${_targets[@]}")
+replaces=("${_targets[@]}")
 
 package() {
     cd "$srcdir"
-    for target in $_targets; do
+    for fw in "${_targets[@]}"; do
+        local target="${fw#firmware-}"
         local dest="$pkgdir/$_fwdir/${target//-/\/}" # replace `-` with `/` to make path, i.e. /xiaomi/mido
 
         find "$target" -type f \( -name "a506_zap.mdt" -o -name "a506_zap.b02" \) \
