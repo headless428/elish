@@ -9,7 +9,7 @@ pkgname=(
     device-msm8953-lenovo-kuntao
 )
 pkgdesc="Generic device package for various Qualcomm MSM8953/SDM450/SDM632-based devices"
-pkgver=0.1
+pkgver=0.2
 pkgrel=1
 _arches=specific
 arch=(aarch64)
@@ -43,22 +43,22 @@ source=(
     machine-info
 )
 sha256sums=(
-    SKIP
-    SKIP
-    SKIP
-    SKIP
-    SKIP
-    a7286f4ce62030d4de277e82640ea6d37344c5d030d365119ccacdc72b6dcfbe
-    0d1675f4ff950591a5a51b21280edbd86c820783c8609833dbde86f9769014ce
-    54d6d3d16d4110a6116f5a09810a06f2381a5e6512833d18343edb882098f7d6
-    4891a7c232524d0385b760e1f44375a7772f8e2e6c70568dbd5415df3384a568
-    SKIP
+    "dcf14825fa66f86388011bf30417c67570112420b544baed68d913a18d825aed"
+    "5ad4650f48fab20e4d93dfde00687e10048a0e426a745ede313168f02e31367c"
+    "21b8395e7729c785c0446be5d88e52873b0fa46812111b91bcd5c3af7dde24da"
+    "78881574eeccb6058949bea58b500e7a9e6c0794ef468733e8e79a623bc99b0b"
+    "d01a029327970180b4fd4ac72609e6f01d38d4c943cfdf8c03e3c1887b10f726"
+    "a7286f4ce62030d4de277e82640ea6d37344c5d030d365119ccacdc72b6dcfbe"
+    "0d1675f4ff950591a5a51b21280edbd86c820783c8609833dbde86f9769014ce"
+    "54d6d3d16d4110a6116f5a09810a06f2381a5e6512833d18343edb882098f7d6"
+    "4891a7c232524d0385b760e1f44375a7772f8e2e6c70568dbd5415df3384a568"
+    "7729d6a89258b470cadd48cfbc704bab7791501c53f45f50737dea6b441a3171"
 )
 
 _package() {
     local target=$1
     local desc=$2
-    local part=$3
+    local part="${3:-49}"
     provides+=("$target")
     install -Dm644 "$srcdir"/msm8953-common.conf "$pkgdir"/etc/kupfer/mkinitcpio.conf.d/msm8953-common.conf
 
@@ -112,8 +112,9 @@ EOF
     install -Dm644 "$srcdir"/machine-info "$pkgdir"/etc/machine-info
 }
 
-package_device-msm8953-xiaomi-mido() { _package "device-msm8953-xiaomi-mido" "Xiaomi Redmi Note 4" "49"; }
-package_device-msm8953-xiaomi-rosy() { _package "device-msm8953-xiaomi-rosy" "Xiaomi Redmi 5" "49"; }
-package_device-msm8953-xiaomi-tissot() { _package "device-msm8953-xiaomi-tissot" "Xiaomi Mi A1" "49"; }
-package_device-msm8953-xiaomi-vince() { _package "device-msm8953-xiaomi-vince" "Xiaomi Redmi 5 Plus" "49"; }
+package_device-msm8953-xiaomi-mido() { _package "device-msm8953-xiaomi-mido" "Xiaomi Redmi Note 4"; }
+package_device-msm8953-xiaomi-rosy() { _package "device-msm8953-xiaomi-rosy" "Xiaomi Redmi 5"; }
+package_device-msm8953-xiaomi-tissot() { _package "device-msm8953-xiaomi-tissot" "Xiaomi Mi A1"; }
+package_device-msm8953-xiaomi-vince() { _package "device-msm8953-xiaomi-vince" "Xiaomi Redmi 5 Plus"; }
 package_device-msm8953-lenovo-kuntao() { _package "device-msm8953-lenovo-kuntao" "Lenovo P2" "56"; }
+package_device-msm8953-qualcomm-generic() { _package "device-msm8953-qualcomm-generic" "Qualcomm generic msm8953-based device"; }

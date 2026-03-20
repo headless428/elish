@@ -1,4 +1,5 @@
-proprietary_firmware_mido
-firmware-xiaomi-rosy
-postmarketos-vendor-xiaomi-vince
-firmware-lenovo-kuntao
+xiaomi-mido/
+xiaomi-rosy/
+xiaomi-tissot/
+xiaomi-vince/
+lenovo-kuntao/

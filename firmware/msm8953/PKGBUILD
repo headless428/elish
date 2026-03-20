@@ -1,10 +1,19 @@
 _mode=cross
 pkgname=firmware-msm8953
-pkgver=0.1
+pkgver=0.2
 pkgrel=1
 _arches=specific
 arch=(aarch64)
 license=(custom:Proprietary)
+_old_packages=(
+    "firmware-xiaomi-mido"
+    "firmware-xiaomi-rosy"
+    "firmware-xiaomi-tissot"
+    "firmware-lenovo-kuntao"
+)
+provides=("${_old_packages[@]}")
+conflicts=("${_old_packages[@]}")
+replaces=("${_old_packages[@]}")
 options=(!strip)
 _commit_mido=bc001cbb255a0ded2b58af07b93f712cd9322483
 _commit_rosy=b5b5f886070a2dce41a9cd9d545eba50dcdfa10a
@@ -13,16 +22,16 @@ _commit_kuntao=2b42971c80906b54c8f0c8d718486ec50e342813
 source=(
     "xiaomi-mido::git+https://github.com/Kiciuk/proprietary_firmware_mido#commit=$_commit_mido"
     "xiaomi-rosy::git+https://github.com/comradeFreeman/firmware-xiaomi-rosy#commit=$_commit_rosy"
-    "xiaomi-tissot::git+https://github.com/Kiciuk/proprietary_firmware_mido#commit=$_commit_mido"
+    "xiaomi-tissot::git+https://github.com/Kiciuk/proprietary_firmware_mido#commit=$_commit_mido" # using fw from mido, because the original one doesn't work
     "xiaomi-vince::git+https://github.com/M0Rf30/postmarketos-vendor-xiaomi-vince#commit=$_commit_vince"
     "lenovo-kuntao::git+https://gitlab.com/raihan2000/firmware-lenovo-kuntao#commit=$_commit_kuntao"
 )
 sha256sums=(
-    SKIP
-    SKIP
-    SKIP
-    SKIP
-    SKIP
+    "965350ecc24ea48c312b2849099bd15f8f07b9d10ee17500b16c2a4de3dd5aa0"
+    "aeee4ddf0ecd53623160f664a4d96ae995e5e9a42f1b3bfa59601ce2d0f6c89c"
+    "965350ecc24ea48c312b2849099bd15f8f07b9d10ee17500b16c2a4de3dd5aa0"
+    "81f1f22a723a65e1f0eea1010869c428f9286bfe3c17f84675510293d9676c2c"
+    "70a0c27f07abaf37823bdba4e2b0809866d0502a57737c7a5328e3bb29a2f245"
 )
 _fwdir="/usr/lib/firmware/qcom/msm8953/"
 _targets="xiaomi-mido xiaomi-rosy xiaomi-tissot xiaomi-vince lenovo-kuntao"
@@ -33,12 +42,15 @@ package() {
         local dest="$pkgdir/$_fwdir/${target//-/\/}" # replace `-` with `/` to make path, i.e. /xiaomi/mido
 
         find "$target" -type f \( -name "a506_zap.mdt" -o -name "a506_zap.b02" \) \
-            -exec install -Dm644 "{}" -t "$dest" \;
+            -exec install -Dm644 "{}" -t "$dest" \; # look through specific fw repo to find blobs and put them into device dir
 
-        if [[ "$target" == "xiaomi-tissot" ]]; then
-            find "$target" -type f \( -name "a530_pfp.fw" -o -name "a530_pm4.fw" \) \
-                -exec install -Dm644 "{}" -t "$dest/qcom" \;
-        fi
+#         if [[ "$target" == "xiaomi-tissot" ]]; then
+#             find "$target" -type f \( -name "a530_pfp.fw" -o -name "a530_pm4.fw" \) \
+#                 -exec install -Dm644 "{}" -t "$dest/qcom" \;
+        # TODO TEST without it
+        # linux-firmware-qcom already has these files in /usr/lib/firmware/qcom/
+        # put symlinks in device-msm8953 if it won't work?
+#         fi
     done
 }
 
