@@ -39,14 +39,6 @@ package() {
 
         find "$target" -type f \( -name "a506_zap.mdt" -o -name "a506_zap.b02" \) \
             -exec install -Dm644 "{}" -t "$dest" \; # look through specific fw repo to find blobs and put them into device dir
-
-#         if [[ "$target" == "xiaomi-tissot" ]]; then
-#             find "$target" -type f \( -name "a530_pfp.fw" -o -name "a530_pm4.fw" \) \
-#                 -exec install -Dm644 "{}" -t "$dest/qcom" \;
-        # TODO TEST without it
-        # linux-firmware-qcom already has these files in /usr/lib/firmware/qcom/
-        # put symlinks in device-msm8953 if it won't work?
-#         fi
     done
 }
 

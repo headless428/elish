@@ -28,7 +28,7 @@ depends=(
     q6voiced
     msm-firmware-loader
 )
-_ucm_commit=f6dfc9b072e74b0ab2afcf452bc106242049ef28
+_ucm_commit=ed9334bda853fe032794751c34cea03ec0d7d4eb
 _pmos_commit=91ba3d89c2397810cde0d5a06af9d0a85d8d768e
 source=(
     "git+https://github.com/msm8953-mainline/alsa-ucm-conf.git/#commit=$_ucm_commit"
@@ -43,11 +43,11 @@ source=(
 #     machine-info
 )
 sha256sums=(
-    "dcf14825fa66f86388011bf30417c67570112420b544baed68d913a18d825aed"
+    "60c7d485df252e2b1c052fea586b2e288636cbbd9894ee2795615f37400cb160"
     "5ad4650f48fab20e4d93dfde00687e10048a0e426a745ede313168f02e31367c"
     "21b8395e7729c785c0446be5d88e52873b0fa46812111b91bcd5c3af7dde24da"
     "78881574eeccb6058949bea58b500e7a9e6c0794ef468733e8e79a623bc99b0b"
-    "bf2689c02fa2902e0787f9be257c971e6a1941ff555768a234d5905b884d6bec"
+    "c6c3d1ada40f441699f7cb836b6db74058a6e2871f38a4fef625f026744f6290"
     "a7286f4ce62030d4de277e82640ea6d37344c5d030d365119ccacdc72b6dcfbe"
     "0d1675f4ff950591a5a51b21280edbd86c820783c8609833dbde86f9769014ce"
     "54d6d3d16d4110a6116f5a09810a06f2381a5e6512833d18343edb882098f7d6"
@@ -110,7 +110,6 @@ deviceinfo_modules_initfs="$(cat "$srcdir"/modules-initfs | tr '\n' ' ')"
 EOF
 # deviceinfo_append_dtb="true"
 # deviceinfo_partitions_data="/dev/mmcblk0p$part"
-# deviceinfo_partitions_microsd="/dev/mmcblk1"
 
     install -Dm644 "$srcdir"/deviceinfo_ "$pkgdir"/etc/kupfer/deviceinfo
     #install -Dm644 "$srcdir"/machine-info "$pkgdir"/etc/machine-info
