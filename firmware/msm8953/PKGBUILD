@@ -25,16 +25,15 @@ sha256sums=(
     "70a0c27f07abaf37823bdba4e2b0809866d0502a57737c7a5328e3bb29a2f245"
 )
 _fwdir="/usr/lib/firmware/qcom/msm8953/"
-_targets=(firmware-xiaomi-mido firmware-xiaomi-rosy firmware-xiaomi-tissot firmware-xiaomi-vince firmware-lenovo-kuntao)
+_targets=(xiaomi-mido xiaomi-rosy xiaomi-tissot xiaomi-vince lenovo-kuntao)
 
-provides=("${_targets[@]}")
-conflicts=("${_targets[@]}")
-replaces=("${_targets[@]}")
+provides=("${_targets[@]/#/firmware-msm8953-}")
+conflicts=("${_targets[@]/#/firmware-msm8953-}")
+replaces=("${_targets[@]/#/firmware-msm8953-}")
 
 package() {
     cd "$srcdir"
-    for fw in "${_targets[@]}"; do
-        local target="${fw#firmware-}"
+    for target in "${_targets[@]}"; do
         local dest="$pkgdir/$_fwdir/${target//-/\/}" # replace `-` with `/` to make path, i.e. /xiaomi/mido
 
         find "$target" -type f \( -name "a506_zap.mdt" -o -name "a506_zap.b02" \) \
