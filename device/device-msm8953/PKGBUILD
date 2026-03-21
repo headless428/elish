@@ -90,11 +90,14 @@ _package() {
 [main]
 auth-polkit=false
 EOF
-
+    local dtb="${target#*-}"
+    if [[ "$target" == *"rosy" ]]; then dtb="${dtb/msm8953/sdm450}"
+    elif [[ "$target" == *"onclite" ]]; then dtb="${dtb/msm8953/sdm632}"
+    fi
 sed -e "s|^deviceinfo_name=.*|deviceinfo_name=\"$desc\"|" \
     -e "s|^deviceinfo_manufacturer=.*|deviceinfo_manufacturer=\"${desc%% *}\"|" \
     -e "s|^deviceinfo_codename=.*|deviceinfo_codename=\"${target#*-*-}\"|" \
-    -e "s|^deviceinfo_dtb=.*|deviceinfo_dtb=\"qcom/${target#*-}\"|" \
+    -e "s|^deviceinfo_dtb=.*|deviceinfo_dtb=\"qcom/${dtb}\"|" \
     "$srcdir/deviceinfo" > "$srcdir/deviceinfo_"
 
     cat >> "$srcdir/deviceinfo_" <<EOF
