@@ -1,0 +1,16 @@
+_mode=cross
+pkgname=firmware-msm8940-xiaomi-ugg
+pkgver=0.1
+pkgrel=2
+_arches=specific
+arch=(aarch64)
+license=(GPL)
+depends=(linux-firmware-qcom)
+sources=("adreno-quirks.sh")
+sha256sum=('SKIP')
+options=(!strip)
+
+package() {
+    mkdir -p $pkgdir
+    install -Dm644 "$srcdir"/adreno-quirks.sh "$pkgdir"/etc/profile.d/adreno-quirks.sh
+}
