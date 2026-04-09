@@ -8,7 +8,7 @@ _nodeps=true
 _pkgname=qemu-user
 pkgname=qemu-user-static-bin
 pkgdesc="A generic and open source machine emulator, statically linked"
-pkgver=10.0.7
+pkgver=10.0.8
 pkgrel=1
 _arches=all
 arch=(
@@ -42,11 +42,11 @@ source_aarch64=("https://deb.debian.org/debian/pool/main/q/qemu/${_pkgname}_${pk
 source_armv7h=("https://deb.debian.org/debian/pool/main/q/qemu/${_pkgname}_${pkgver}${_pkgadditver}_armhf.deb")
 source_armv6h=("https://deb.debian.org/debian/pool/main/q/qemu/${_pkgname}_${pkgver}${_pkgadditver}_armel.deb")
 
-sha256sums_x86_64=('87ca0ee0c00dcd3fe4391869c41f4944b31a079be1fdd8a3437a2ce8e364ab31')
-sha256sums_i686=('56bd64bb17ff3fa4a14ac560a67387d023e8da3e194e99e8d225046af860c24e')
-sha256sums_aarch64=('da2d8c12abd038bb01eba7d28f84b33edd3da63d5fb9a9e628f8cb86ff1aadf3')
-sha256sums_armv7h=('d50f12a21b24b41c89764ba9c46daf51ad2e557946dd021d7108e5a0ecaa096c')
-sha256sums_armv6h=('586737718b17a5abf2cdf2ec4d322a6d07fad1ffab2f247a3991e083b652f326')
+sha256sums_x86_64=(b523649bc3d33dbb49190cc227e688e2f58fdbf3d314de88b62526cf7368e852)
+sha256sums_i686=(1f0db9e0839e5e44c380108fda2a1381eaf3e14850b67dd65e7584cdcb532e12)
+sha256sums_aarch64=(55e21003f80815118de0a8b1cd842b6c37e2b188c4292086d77c5cc3201b3f27)
+sha256sums_armv7h=(bad5d65c9209c0d40f1575e8f37c93a873a0a05d0038d04b27fbefbb30e8cc93)
+sha256sums_armv6h=(b0198565995a12db7814dac9ac874339e832434aa7a9e2d45c14b97145182eaa)
 
 package() {
     cd "${pkgdir}"
