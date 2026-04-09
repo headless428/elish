@@ -1,0 +1,47 @@
+_mode=host
+_crossdirect=true
+pkgname=gnfc
+pkgdesc="GTK app to read NFC tags"
+pkgver=0.0.1
+pkgrel=2
+_arches=all
+arch=(
+    x86_64
+    armv7h
+    aarch64
+)
+# not really but makes makepkg stfu
+license=(GPL)
+url="https://gitlab.gnome.org/dh/gnfc"
+depends=(
+ desktop-file-utils
+ gtk4
+ libadwaita
+ libdbus
+)
+makedepends=(
+    cargo
+    meson
+)
+_commit=cbfbf1ca5fef87de9feb63c78aac0ffce967205f
+source=("git+https://gitlab.gnome.org/dh/gnfc.git#commit=$_commit")
+sha256sums=("d2b8ae36ab7d584b8115d91a37eb9465cdc0e310a0b3729e6dd7578387cb9d26")
+
+prepare() {
+    export RUSTUP_TOOLCHAIN=stable
+    meson subprojects download --sourcedir=gnfc
+}
+
+build() {
+    export RUSTUP_TOOLCHAIN=stable
+    arch-meson _build gnfc
+    meson compile -C _build
+}
+
+check() {
+  meson test -C _build
+}
+
+package() {
+  meson install -C _build --destdir "$pkgdir"
+}
