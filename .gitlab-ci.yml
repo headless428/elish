@@ -44,6 +44,15 @@ check_formatting:
     - script -e --log-out "$LOGFILE" -c 'kupferbootstrap packages check all'
     - script -e --log-out "$LOGFILE" -a -c '(cd /kupfer/pkgbuilds && ./.gitlab/check_modified.sh)'
 
+shellcheck:
+  image: koalaman/shellcheck-alpine:latest
+  stage: check
+  before_script:
+    - "true" # suppress default script
+  script:
+    - cd "$GIT_CLONE_PATH"
+    - find . -name PKGBUILD -exec shellcheck {} +
+
 .build:
   stage: build
   only: &build_only
