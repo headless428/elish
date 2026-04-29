@@ -1,0 +1,51 @@
+_mode=cross
+_nodeps=true
+pkgname=boot-deploy
+pkgver=0.23.0.r0.g4cf6ff8
+pkgrel=1
+_arches=all
+arch=(
+    x86_64
+    armv7h
+    aarch64
+)
+license=(GPL-2.0-or-later)
+depends=(
+    bc
+)
+install=boot-deploy.install
+
+replaces=(boot-android-bootimg-updater)
+conflicts=(
+    boot-android-bootimg-updater
+    mkbootimg-git
+)
+
+_commit=4cf6ff852557365010c1ef4ace92e3ed97076934
+source=(
+    "git+https://gitlab.postmarketos.org/postmarketOS/boot-deploy.git#commit=$_commit"
+    boot-deploy.conf
+    update-bootimg.sh
+    91-boot-deploy.hook
+)
+sha256sums=(
+    SKIP
+    440330927f78ce0ad1ea387331e8b98b8c26c9ea1ddb53abeb5272900d99498b
+    4ea4da7498d7bac52a4ed3b6c0ef514f328023dfeeac4561f6334fde638a1b09
+    01419bd235d098402fa78bf8127d229d2f8e4fb6f09ce9bc76b5df9e35e52479
+)
+
+pkgver() {
+    cd "$srcdir"/boot-deploy
+    git describe --long --abbrev=7 --tags "$_commit" | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+package() {
+    cd "$srcdir"/boot-deploy
+    install -Dm755 boot-deploy "$pkgdir"/usr/bin/boot-deploy
+    install -Dm755 boot-deploy-functions.sh "$pkgdir"/usr/share/boot-deploy/boot-deploy-functions.sh
+    install -Dm644 "$srcdir"/boot-deploy.conf "$pkgdir"/usr/share/boot-deploy/os-customization
+
+    install -Dm644 "$srcdir"/91-boot-deploy.hook "${pkgdir}/usr/share/libalpm/hooks/91-boot-deploy.hook"
+    install -Dm755 "$srcdir"/update-bootimg.sh "$pkgdir"/usr/bin/update-bootimg
+}
