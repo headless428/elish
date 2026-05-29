@@ -4,7 +4,7 @@ _mode=host
 _crossdirect=false
 pkgname=lomiri-deviceinfo
 pkgdesc="Library to detect and configure devices"
-pkgver=0.2.3.r0.g4423aab
+pkgver=0.2.4.r2.g84bff0f
 pkgrel=1
 _arches=specific
 arch=(
@@ -24,7 +24,7 @@ makedepends=(
     samurai
     yaml-cpp
 )
-_commit=4423aab5a9f25ac1f6baf0623c7cf7a040d254ff
+_commit=84bff0f6d6bf8bb542848c6e135acb865e285388
 source=("git+$url.git#commit=$_commit")
 sha256sums=(SKIP)
 

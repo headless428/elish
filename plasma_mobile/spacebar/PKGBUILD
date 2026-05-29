@@ -7,7 +7,7 @@ _mode=host
 _crossdirect=false
 pkgname=spacebar
 pkgdesc="SMS and messaging application for Mobile Devices running Plasma"
-pkgver=6.6.2.r0.g2b0482c
+pkgver=6.6.5.r0.g1701349
 pkgrel=1
 _arches=all
 arch=(
@@ -39,7 +39,7 @@ makedepends=(
     cmake
     extra-cmake-modules
 )
-_commit=2b0482c41922193b218615b6ab649f44535f28ef
+_commit=17013494df32bb6fb3c66e836e81d65124bea53b
 source=(
     "git+https://invent.kde.org/plasma-mobile/spacebar.git#commit=$_commit"
 )
