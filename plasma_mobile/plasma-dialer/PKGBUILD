@@ -6,7 +6,7 @@ _mode=host
 _crossdirect=false
 pkgname=plasma-dialer
 pkgdesc="Phone Dialer for Plasma Mobile"
-pkgver=6.6.5.r0.g9a2b7b7
+pkgver=6.7.0.r0.gfa1115e
 pkgrel=1
 _arches=all
 arch=(
@@ -39,7 +39,7 @@ makedepends=(
     extra-cmake-modules
     kdoctools
 )
-_commit=9a2b7b7bf18d96d7da8ff2ac87a8ba05c6525ba1
+_commit=fa1115e1d70ba446f08a1766170703630e3e9dfb
 source=(
     "git+https://invent.kde.org/plasma-mobile/plasma-dialer.git#commit=$_commit"
 )
