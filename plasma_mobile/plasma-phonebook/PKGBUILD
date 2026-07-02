@@ -6,7 +6,7 @@ _mode=host
 _crossdirect=false
 pkgname=plasma-phonebook
 pkgdesc="Phonebook application for Mobile Devices running Plasma"
-pkgver=26.04.2.r0.gc9c4428
+pkgver=26.04.3.r0.g8005f81
 pkgrel=1
 _arches=all
 arch=(
@@ -32,7 +32,7 @@ makedepends=(
     kdoctools
     git
 )
-_commit=c9c44284a37ca5a4d658e949b0cd065d26dcddc9
+_commit=8005f81ed1f29010681e8af7a463b0db2697d63d
 source=(
     "git+https://invent.kde.org/plasma-mobile/plasma-phonebook.git#commit=$_commit"
 )
